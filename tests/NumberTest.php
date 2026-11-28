@@ -67,4 +67,10 @@ final class NumberTest extends TestCase
         $this->expectException(LargeNumberException::class);
         Number::short(PHP_INT_MIN);
     }
+
+    public function testPHPIntMaxThrowsLargeNumberException(): void
+    {
+        $this->expectException(LargeNumberException::class);
+        Number::short(PHP_INT_MAX);
+    }
 }
