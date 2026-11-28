@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Serhii\ShortNumber;
 
+use InvalidArgumentException;
 use LogicException;
 
 final class Number
@@ -85,7 +86,7 @@ final class Number
 
         $set = match (true) {
             isset(self::$cache[$lang]) => self::$cache[$lang],
-            default => self::$cache[$lang] = $this->setLoader->load($lang),
+            default => self::$cache[$lang] = $this->loadSetForLang($lang),
         };
 
         $result = (new NumberShortener($absolute, $set, $this->config))->shorten();
@@ -95,5 +96,19 @@ final class Number
         }
 
         return $result;
+    }
+
+    private function loadSetForLang(string $lang): AbbreviationSet
+    {
+        try {
+            return $this->setLoader->load($lang);
+        } catch (InvalidArgumentException $e) {
+            if (Lang::getLangOverwrites() !== null) {
+                // Default to english if override not found
+                return $this->setLoader->load('en');
+            }
+
+            throw $e;
+        }
     }
 }

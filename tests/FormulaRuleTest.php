@@ -37,7 +37,7 @@ final class FormulaRuleTest extends TestCase
         $this->assertSame('1.0', $rule->formatNumber('1098130300931', new Config()));
     }
 
-    public function testExplicitDecimalsOverrideSignificantDigits(): void
+    public function testExplicitDecimalsOverwritesSignificantDigits(): void
     {
         $rule = new FormulaRule(
             inputDigits: 5,
