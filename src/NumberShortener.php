@@ -60,8 +60,10 @@ final class NumberShortener
 
     private function localize(string $text): string
     {
-        foreach (Lang::getLangOverwrites() ?? [] as $search => $replacement) {
-            $text = str_replace($search, $replacement, $text);
+        $overwrites = Lang::getLangOverwrites();
+
+        if (is_array($overwrites) && array_key_exists($text, $overwrites)) {
+            $text = (string) $overwrites[$text];
         }
 
         return $this->config->upperCase ? mb_strtoupper($text) : $text;

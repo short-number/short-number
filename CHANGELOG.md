@@ -1,5 +1,9 @@
 # Release Notes
 
+## v4.5.2 (2026-11-28)
+
+- 🐛 Fixed suffix overwrite replacement order so later overwrites no longer change text inserted by earlier ones. Closes [#32](https://github.com/short-number/short-number/issues/32).
+
 ## v4.5.1 (2026-11-28)
 
 - 🔧 Update description in composer.json file.

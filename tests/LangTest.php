@@ -27,6 +27,7 @@ final class LangTest extends TestCase
             ['-1kilo', -1123, ['k' => 'kilo']],
             ['-33k', -33193, ['k' => 'k']],
             ['-123 kilo', -123654, ['k' => ' kilo']],
+            ['1thousand', 1000, ['k' => 'thousand', 't' => 'trillion']],
         ];
     }
 
