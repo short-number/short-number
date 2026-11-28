@@ -102,6 +102,7 @@ final class LangTest extends TestCase
         return [
             ['../sets/zh'],
             ['zz'],
+            ['xxx'],
         ];
     }
 }
