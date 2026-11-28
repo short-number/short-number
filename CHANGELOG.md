@@ -1,5 +1,11 @@
 # Release Notes
 
+## v4.6.0 (2026-11-28)
+
+- ✨ Allow dynamic languages via `Lang::set` with overwrites by falling back to English rules when no set file exists. Now you can dynamically add any language with `Lang::set('xx', $overwrites)`. Closes [#31](https://github.com/short-number/short-number/issues/31).
+- 🐛 Fixed suffix overwrite replacement order so later overwrites no longer change text inserted by earlier ones. Closes [#32](https://github.com/short-number/short-number/issues/32).
+- 📃 Documented `LargeNumberException` and supported range for `Number::short()`. Closes [#38](https://github.com/short-number/short-number/issues/38).
+
 ## v4.5.1 (2026-11-28)
 
 - 🔧 Update description in composer.json file.
@@ -17,7 +23,7 @@
 
 ## v4.4.4 (2026-11-21)
 
-- 🐛 Passing an empty array to `Lang::set` as the second arguments clears all custom overrides. Closes [#36](https://github.com/short-number/short-number/issues/36) by [@OpenDeernet](https://github.com/OpenDeernet).
+- 🐛 Passing an empty array to `Lang::set` as the second arguments clears all custom overwrites. Closes [#36](https://github.com/short-number/short-number/issues/36) by [@OpenDeernet](https://github.com/OpenDeernet).
 - 🐛 Corrected wrong suffixes for Russian and Ukrainian languages. Closes [#34](https://github.com/short-number/short-number/issues/34) by [@ElectLive](https://github.com/ElectLive).
 
 ## v4.4.3 (2026-11-18)

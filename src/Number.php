@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Serhii\ShortNumber;
 
+use InvalidArgumentException;
 use LogicException;
+use Serhii\ShortNumber\Exceptions\LargeNumberException;
 
 final class Number
 {
@@ -36,6 +38,11 @@ final class Number
      * If the number is negative, the minus sign is included.
      * For example, for most languages, the number 1721 will be
      * converted to '1k'. Unless you overwrite the output suffix.
+     *
+     * Supports numbers up to 999 quadrillion (18 digits).
+     *
+     * @throws LargeNumberException if the number is too large
+     * or too smallto process.
      */
     public static function short(int $number): string
     {
@@ -85,7 +92,7 @@ final class Number
 
         $set = match (true) {
             isset(self::$cache[$lang]) => self::$cache[$lang],
-            default => self::$cache[$lang] = $this->setLoader->load($lang),
+            default => self::$cache[$lang] = $this->loadSetForLang($lang),
         };
 
         $result = (new NumberShortener($absolute, $set, $this->config))->shorten();
@@ -95,5 +102,19 @@ final class Number
         }
 
         return $result;
+    }
+
+    private function loadSetForLang(string $lang): AbbreviationSet
+    {
+        try {
+            return $this->setLoader->load($lang);
+        } catch (InvalidArgumentException $e) {
+            if (Lang::getLangOverwrites() !== null) {
+                // Default to english if override not found
+                return $this->setLoader->load('en');
+            }
+
+            throw $e;
+        }
     }
 }

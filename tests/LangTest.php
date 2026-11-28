@@ -27,6 +27,7 @@ final class LangTest extends TestCase
             ['-1kilo', -1123, ['k' => 'kilo']],
             ['-33k', -33193, ['k' => 'k']],
             ['-123 kilo', -123654, ['k' => ' kilo']],
+            ['1thousand', 1000, ['k' => 'thousand', 't' => 'trillion']],
         ];
     }
 
@@ -68,6 +69,23 @@ final class LangTest extends TestCase
         Lang::set('en', overwrites: ['k' => 'thousand']);
         Lang::set('en');
         $this->assertSame('1thousand', Number::short(1000));
+    }
+
+    public function testNonExistedLanguageWithOverwritesWorks(): void
+    {
+        Lang::set('xx', ['k' => ' tsd']);
+        $this->assertSame('1 tsd', Number::short(1000));
+
+        Lang::set('cc', ['k' => ' tsd', 'm' => ' mil']);
+        $this->assertSame('1 mil', Number::short(1_000_000));
+    }
+
+    public function testNonExistedLanguageWithoutOverwriteDefaultsToEnglish(): void
+    {
+        Lang::set('xx');
+        $this->assertSame('1k', Number::short(1000));
+        $this->assertSame('1m', Number::short(1_000_000));
+        $this->assertSame('1b', Number::short(1_000_000_000));
     }
 
     #[DataProvider('provideUnsupportedLanguages')]
