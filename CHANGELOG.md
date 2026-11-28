@@ -1,6 +1,6 @@
 # Release Notes
 
-## v4.5.2 (2026-11-28)
+## v4.6.0 (2026-11-28)
 
 - 🐛 Fixed suffix overwrite replacement order so later overwrites no longer change text inserted by earlier ones. Closes [#32](https://github.com/short-number/short-number/issues/32).
 - ✨ Allow dynamic languages via `Lang::set` with overwrites by falling back to English rules when no set file exists. Now you can dynamically add any language with `Lang::set('xx', $overwrites)`. Closes [#31](https://github.com/short-number/short-number/issues/31).
