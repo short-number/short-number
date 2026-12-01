@@ -56,6 +56,8 @@ Number::short(2000); // '2тыс'
 | 🇨🇳   | Chinese   | zh   |
 | 🇯🇵   | Japanese  | ja   |
 
+For `zh` and `ja` the smallest unit is 万 (ten thousand), so numbers below `10000` are returned as is (`9999` gives `'9999'`).
+
 `Lang::current()` returns the active language code and `Lang::resetToDefaults()` restores English.
 
 ## Development
