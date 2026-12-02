@@ -3,6 +3,7 @@
 ## v4.7.1 (2026-12-02)
 
 - 🐛 Chinese numbers in the `万亿` tier no longer show a trailing `.0`, so `1000000000000` formats as `1万亿` instead of `1.0万亿`. Closes [#63](https://github.com/short-number/short-number/issues/63) by [@SerhiiCho](https://github.com/SerhiiCho).
+- 📃 Fixed typo in a doc block comment. Closes [#55](https://github.com/short-number/short-number/issues/55) by [@iyazici00](https://github.com/iyazici00).
 
 ## v4.7.0 (2026-12-02)
 
