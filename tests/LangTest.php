@@ -80,6 +80,18 @@ final class LangTest extends TestCase
         $this->assertSame('1 mil', Number::short(1_000_000));
     }
 
+    public function testFallbackSetIsNotCachedUnderUnknownLanguageCode(): void
+    {
+        Lang::set('xx', ['k' => ' tsd']);
+        $this->assertSame('1 tsd', Number::short(1000));
+
+        Lang::resetToDefaults();
+        Lang::set('xx');
+
+        $this->expectException(InvalidArgumentException::class);
+        Number::short(1000);
+    }
+
     public function testNonExistedLanguageWithoutOverwriteDefaultsToEnglish(): void
     {
         Lang::set('xx');
