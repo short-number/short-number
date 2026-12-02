@@ -13,7 +13,6 @@ Lightweight package shortens given number to a short representation of it. For e
 If you use Podman or Docker then requirements are already satisfied by the container image. Otherwise, make sure you have the following installed:
 
 - PHP 8.1 or higher
-- `mbstring` extension (used for the `upperCase` option)
 
 ## Installation
 

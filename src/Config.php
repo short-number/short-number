@@ -6,7 +6,11 @@ namespace Serhii\ShortNumber;
 
 final class Config
 {
-    /** Number of fractional digits to show when a fixed decimal count is configured. */
+    /**
+     * Number of fractional digits to show when a fixed decimal
+     * count is configured. Padded with zeros when the number has
+     * fewer digits.
+     */
     public readonly int $decimals;
 
     /** Separator between integer and fractional parts. */

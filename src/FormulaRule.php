@@ -13,14 +13,12 @@ final class FormulaRule
      * @param int $integerDigits Digits retained before the decimal separator.
      * @param string $suffix Abbreviation appended to the formatted number.
      * @param int|null $significantDigits Number of digits to retain when `Config::decimals` is not set.
-     * @param int $minimumFractionDigits Minimum fractional digits to display.
      */
     public function __construct(
         public readonly int $inputDigits,
         public readonly int $integerDigits,
         public readonly string $suffix,
         public readonly int|null $significantDigits = null,
-        public readonly int $minimumFractionDigits = 0,
     ) {
         if ($this->integerDigits < 1) {
             throw new InvalidArgumentException('integerDigits must be at least 1');
@@ -47,7 +45,6 @@ final class FormulaRule
 
         $integerPart = substr($scaledDigits, 0, $this->integerDigits);
         $fractionPart = rtrim(substr($scaledDigits, $this->integerDigits), '0');
-        $fractionPart = str_pad($fractionPart, $this->minimumFractionDigits, '0', STR_PAD_RIGHT);
 
         if ($fractionPart === '') {
             return $integerPart;
@@ -73,6 +70,7 @@ final class FormulaRule
         }
 
         $fractionPart = substr($number, $this->integerDigits, $config->decimals);
+        $fractionPart = str_pad($fractionPart, $config->decimals, '0', STR_PAD_RIGHT);
 
         return sprintf(
             '%s%s%s',
