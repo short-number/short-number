@@ -90,10 +90,7 @@ final class Number
 
         $absolute = str_replace('-', '', (string) $number);
 
-        $set = match (true) {
-            isset(self::$cache[$lang]) => self::$cache[$lang],
-            default => self::$cache[$lang] = $this->loadSetForLang($lang),
-        };
+        $set = $this->loadSetForLang($lang);
 
         $result = (new NumberShortener($absolute, $set, $this->config))->shorten();
 
@@ -107,14 +104,20 @@ final class Number
     private function loadSetForLang(string $lang): AbbreviationSet
     {
         try {
-            return $this->setLoader->load($lang);
+            return $this->loadCached($lang);
         } catch (InvalidArgumentException $e) {
-            if (Lang::getLangOverwrites() !== null) {
-                // Default to english if override not found
-                return $this->setLoader->load('en');
+            if (Lang::getLangOverwrites() === null) {
+                throw $e;
             }
 
-            throw $e;
+            // Fall back to the default language. It is cached under its own key,
+            // so the unknown code is never treated as supported later.
+            return $this->loadCached(Lang::DEFAULT_LANG);
         }
+    }
+
+    private function loadCached(string $lang): AbbreviationSet
+    {
+        return self::$cache[$lang] ??= $this->setLoader->load($lang);
     }
 }

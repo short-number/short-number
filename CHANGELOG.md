@@ -1,10 +1,15 @@
 # Release Notes
 
+## v4.6.1 (2026-12-02)
+
+- 🐛 Stopped caching the English fallback set under an unknown language code, so `Lang::set('xx')` without overwrites always throws `InvalidArgumentException` instead of working only when an earlier call with overwrites populated the cache. Closes [#57](https://github.com/short-number/short-number/issues/57) by [@SerhiiCho](https://github.com/SerhiiCho).
+- 🐛 CI now runs checks on all PHP versions. Before, it was running all of them only on the same version. Closes [#58](https://github.com/short-number/short-number/issues/58) by [@SerhiiCho](https://github.com/SerhiiCho).
+
 ## v4.6.0 (2026-11-28)
 
-- ✨ Allow dynamic languages via `Lang::set` with overwrites by falling back to English rules when no set file exists. Now you can dynamically add any language with `Lang::set('xx', $overwrites)`. Closes [#31](https://github.com/short-number/short-number/issues/31).
-- 🐛 Fixed suffix overwrite replacement order so later overwrites no longer change text inserted by earlier ones. Closes [#32](https://github.com/short-number/short-number/issues/32).
-- 📃 Documented `LargeNumberException` and supported range for `Number::short()`. Closes [#38](https://github.com/short-number/short-number/issues/38).
+- ✨ Allow dynamic languages via `Lang::set` with overwrites by falling back to English rules when no set file exists. Now you can dynamically add any language with `Lang::set('xx', $overwrites)`. Closes [#31](https://github.com/short-number/short-number/issues/31) by [@SerhiiCho](https://github.com/SerhiiCho).
+- 🐛 Fixed suffix overwrite replacement order so later overwrites no longer change text inserted by earlier ones. Closes [#32](https://github.com/short-number/short-number/issues/32) by [@SerhiiCho](https://github.com/SerhiiCho).
+- 📃 Documented `LargeNumberException` and supported range for `Number::short()`. Closes [#38](https://github.com/short-number/short-number/issues/38) by [@SerhiiCho](https://github.com/SerhiiCho).
 
 ## v4.5.1 (2026-11-28)
 
@@ -12,14 +17,14 @@
 
 ## v4.5.0 (2026-11-28)
 
-- ✨ Added `Number::configureOnce()` to lock the configuration for the process lifetime, so long-running workers cannot change it between requests. Changing the language is still allowed. Closes [#37](https://github.com/short-number/short-number/issues/37).
+- ✨ Added `Number::configureOnce()` to lock the configuration for the process lifetime, so long-running workers cannot change it between requests. Changing the language is still allowed. Closes [#37](https://github.com/short-number/short-number/issues/37) by [@SerhiiCho](https://github.com/SerhiiCho).
 
 ## v4.4.5 (2026-11-28)
 
-- 🐛 Aligned Japanese and Chinese compact formatting with CLDR. Closes [#35](https://github.com/short-number/short-number/issues/35).
+- 🐛 Aligned Japanese and Chinese compact formatting with CLDR. Closes [#35](https://github.com/short-number/short-number/issues/35) by [@SerhiiCho](https://github.com/SerhiiCho).
 - 🔧 Replaced abbreviation formula tuples with `FormulaRule` objects.
-- 🐛 Avoided integer overflow when shortening `PHP_INT_MIN`. Closes [#33](https://github.com/short-number/short-number/issues/33).
-- 🐛 Reject unsupported language codes before loading a set, preventing path traversal. Closes [#30](https://github.com/short-number/short-number/issues/30).
+- 🐛 Avoided integer overflow when shortening `PHP_INT_MIN`. Closes [#33](https://github.com/short-number/short-number/issues/33) by [@SerhiiCho](https://github.com/SerhiiCho).
+- 🐛 Reject unsupported language codes before loading a set, preventing path traversal. Closes [#30](https://github.com/short-number/short-number/issues/30) by [@SerhiiCho](https://github.com/SerhiiCho).
 
 ## v4.4.4 (2026-11-21)
 
