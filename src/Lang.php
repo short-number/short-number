@@ -19,18 +19,61 @@ class Lang
     /**
      * Set the language by passing language short name
      * like 'en' or 'ru' as the argument.
-     * Default is English.
+     * Locale variants like 'ru-RU', 'en_US' or 'RU' are also accepted
+     * and normalized to their two-letter language code.
+     * Malformed codes fall back to English and trigger a deprecation
+     * notice until v5.0.0.
+     * Default language is English.
      *
      * @param string $lang ISO 639-1 of the language
      * @param array<string,string>|null $overwrites
      */
     public static function set(string $lang, array|null $overwrites = null): void
     {
+        $lang = self::normalize($lang);
+
         self::$lang = $lang;
 
         if ($overwrites !== null) {
             self::$overwrites[$lang] = $overwrites;
         }
+    }
+
+    private static function normalize(string $lang): string
+    {
+        $code = strtolower(trim($lang));
+
+        if (self::isValidLocale($code)) {
+            return substr($code, 0, 2);
+        }
+
+        trigger_error(
+            "[Short Number]: Language code '{$lang}' is malformed and will throw "
+            . 'InvalidArgumentException in v5.0.0. Falling back to English.',
+            E_USER_DEPRECATED,
+        );
+
+        // if (!self::isValidLocale($code)) {
+        //     throw new InvalidArgumentException("[Short Number]: Unsupported language '{$lang}'");
+        // }
+
+        // return substr($code, 0, 2);
+
+        // TODO: replace deprecation with throw InvalidArgumentException in v5.0.0
+        return self::DEFAULT_LANG;
+    }
+
+    private static function isValidLocale(string $code): bool
+    {
+        if (strlen($code) < 2) {
+            return false;
+        }
+
+        if (!ctype_alpha($code[0]) || !ctype_alpha($code[1])) {
+            return false;
+        }
+
+        return strlen($code) === 2 || $code[2] === '-' || $code[2] === '_';
     }
 
     /**
