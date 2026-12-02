@@ -1,5 +1,9 @@
 # Release Notes
 
+## v4.7.1 (2026-12-02)
+
+- 🐛 Chinese numbers in the `万亿` tier no longer show a trailing `.0`, so `1000000000000` formats as `1万亿` instead of `1.0万亿`. Closes [#63](https://github.com/short-number/short-number/issues/63) by [@SerhiiCho](https://github.com/SerhiiCho).
+
 ## v4.7.0 (2026-12-02)
 
 - 🐛 `Lang::set()` now accepts locale variants such as `ru-RU`, `en_US` and `RU`, normalizing them to their two-letter language code. Before, `ru-RU` with overwrites silently produced English output. Closes [#59](https://github.com/short-number/short-number/issues/59) by [@SerhiiCho](https://github.com/SerhiiCho).
