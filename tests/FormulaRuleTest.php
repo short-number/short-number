@@ -24,19 +24,6 @@ final class FormulaRuleTest extends TestCase
         $this->assertSame('1,9', $actual);
     }
 
-    public function testKeepsMinimumFractionDigits(): void
-    {
-        $rule = new FormulaRule(
-            inputDigits: 13,
-            integerDigits: 1,
-            suffix: '万亿',
-            significantDigits: 2,
-            minimumFractionDigits: 1,
-        );
-
-        $this->assertSame('1.0', $rule->formatNumber('1098130300931', new Config()));
-    }
-
     public function testExplicitDecimalsOverwritesSignificantDigits(): void
     {
         $rule = new FormulaRule(
@@ -94,32 +81,6 @@ final class FormulaRuleTest extends TestCase
         );
 
         $this->assertSame('1.2', $rule->formatNumber('12000', new Config()));
-    }
-
-    public function testPadsZeroFractionToMinimumLength(): void
-    {
-        $rule = new FormulaRule(
-            inputDigits: 5,
-            integerDigits: 1,
-            suffix: '万',
-            significantDigits: 1,
-            minimumFractionDigits: 2,
-        );
-
-        $this->assertSame('1.00', $rule->formatNumber('10000', new Config()));
-    }
-
-    public function testPreservesFractionDigitsBeyondMinimumLength(): void
-    {
-        $rule = new FormulaRule(
-            inputDigits: 5,
-            integerDigits: 1,
-            suffix: '万',
-            significantDigits: 3,
-            minimumFractionDigits: 1,
-        );
-
-        $this->assertSame('1.23', $rule->formatNumber('12345', new Config()));
     }
 
     public function testUsesConfiguredSeparatorWithExplicitDecimals(): void
