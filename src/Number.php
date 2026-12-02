@@ -92,7 +92,12 @@ final class Number
 
         $set = $this->loadSetForLang($lang);
 
-        $result = (new NumberShortener($absolute, $set, $this->config))->shorten();
+        try {
+            $result = (new NumberShortener($absolute, $set, $this->config))->shorten();
+        } catch (LargeNumberException) {
+            // The shortener only sees the absolute value; report the number the caller passed.
+            throw new LargeNumberException($number);
+        }
 
         if ($isNegative) {
             $result = '-' . $result;
