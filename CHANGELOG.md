@@ -1,5 +1,10 @@
 # Release Notes
 
+## v4.6.2 (2026-12-02)
+
+- 🐛 `Lang::set()` now accepts locale variants such as `ru-RU`, `en_US` and `RU`, normalizing them to their two-letter language code. Before, `ru-RU` with overwrites silently produced English output. Closes [#59](https://github.com/short-number/short-number/issues/59) by [@SerhiiCho](https://github.com/SerhiiCho).
+- ✨ `Lang::set()` now checks the language code right away. Malformed codes fall back to English with a deprecation notice instead of failing later on the first `Number::short()` call, and will throw `InvalidArgumentException` in v5.0.0. Closes [#65](https://github.com/short-number/short-number/issues/65) by [@SerhiiCho](https://github.com/SerhiiCho).
+
 ## v4.6.1 (2026-12-02)
 
 - 🐛 Stopped caching the English fallback set under an unknown language code, so `Lang::set('xx')` without overwrites always throws `InvalidArgumentException` instead of working only when an earlier call with overwrites populated the cache. Closes [#57](https://github.com/short-number/short-number/issues/57) by [@SerhiiCho](https://github.com/SerhiiCho).
