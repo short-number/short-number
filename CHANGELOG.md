@@ -5,6 +5,7 @@
 - 🐛 Chinese numbers in the `万亿` tier no longer show a trailing `.0`, so `1000000000000` formats as `1万亿` instead of `1.0万亿`. Closes [#63](https://github.com/short-number/short-number/issues/63) by [@SerhiiCho](https://github.com/SerhiiCho).
 - 📃 Fixed typo in a doc block comment. Closes [#55](https://github.com/short-number/short-number/issues/55) by [@iyazici00](https://github.com/iyazici00).
 - 🐛 `Config::decimals` now keeps a fixed number of fractional digits by padding with zeros, so `1234` with `decimals: 4` formats as `1.2340k` instead of `1.234k`. Closes [#61](https://github.com/short-number/short-number/issues/61) by [@SerhiiCho](https://github.com/SerhiiCho).
+- 🐛 Added `symfony/polyfill-mbstring` as a dependency, so `upperCase` no longer crashes on PHP builds without the `mbstring` extension. In `v5.0.0` it will be replaced with composer require mbstring option by [this issue](https://github.com/short-number/short-number/issues/71). Closes [#62](https://github.com/short-number/short-number/issues/62) by [@SerhiiCho](https://github.com/SerhiiCho).
 
 ## v4.7.0 (2026-12-02)
 
