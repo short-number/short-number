@@ -3,6 +3,7 @@
 ## v4.6.1 (2026-12-02)
 
 - 🐛 Stopped caching the English fallback set under an unknown language code, so `Lang::set('xx')` without overwrites always throws `InvalidArgumentException` instead of working only when an earlier call with overwrites populated the cache. Closes [#57](https://github.com/short-number/short-number/issues/57) by [@SerhiiCho](https://github.com/SerhiiCho).
+- 🐛 CI now runs checks on all PHP versions. Before, it was running all of them only on the same version. Closes [#58](https://github.com/short-number/short-number/issues/58) by [@SerhiiCho](https://github.com/SerhiiCho).
 
 ## v4.6.0 (2026-11-28)
 

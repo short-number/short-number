@@ -18,6 +18,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: mbstring
+
+      - name: Print current PHP Version
+        run: php -v
+
       - name: Install composer dependencies
         run: |
           composer validate
