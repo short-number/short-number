@@ -42,7 +42,7 @@ final class Number
      * Supports numbers up to 999 quadrillion (18 digits).
      *
      * @throws LargeNumberException if the number is too large
-     * or too smallto process.
+     * or too small to process.
      */
     public static function short(int $number): string
     {
