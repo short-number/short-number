@@ -1,5 +1,7 @@
 # Release Notes
 
+## v4.6.1 (2026-12-02)
+
 ## v4.6.0 (2026-11-28)
 
 - ✨ Allow dynamic languages via `Lang::set` with overwrites by falling back to English rules when no set file exists. Now you can dynamically add any language with `Lang::set('xx', $overwrites)`. Closes [#31](https://github.com/short-number/short-number/issues/31).
