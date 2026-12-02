@@ -83,6 +83,17 @@ final class FormulaRuleTest extends TestCase
         $this->assertSame('1.2', $rule->formatNumber('12000', new Config()));
     }
 
+    public function testPadsFractionWithZerosToConfiguredDecimals(): void
+    {
+        $rule = new FormulaRule(
+            inputDigits: 4,
+            integerDigits: 1,
+            suffix: 'k',
+        );
+
+        $this->assertSame('1.2340', $rule->formatNumber('1234', new Config(decimals: 4)));
+    }
+
     public function testUsesConfiguredSeparatorWithExplicitDecimals(): void
     {
         $rule = new FormulaRule(

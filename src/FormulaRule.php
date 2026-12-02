@@ -70,6 +70,7 @@ final class FormulaRule
         }
 
         $fractionPart = substr($number, $this->integerDigits, $config->decimals);
+        $fractionPart = str_pad($fractionPart, $config->decimals, '0', STR_PAD_RIGHT);
 
         return sprintf(
             '%s%s%s',

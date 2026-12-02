@@ -47,6 +47,8 @@ final class NumberTest extends TestCase
             ['5.9m', 5_935_235, new Config(decimals: 1)],
             ['8.135m', 8_135_235, new Config(decimals: 3)],
             ['1__10m', 1_105_000, new Config(decimals: 2, decimalsSeparator: '__')],
+            ['1.2340k', 1234, new Config(decimals: 4)],
+            ['1.0000k', 1000, new Config(decimals: 4)],
             ['8 m', 8_135_235, new Config(suffixSeparator: ' ')],
             ['3--b', 3_456_789_012, new Config(suffixSeparator: '--')],
             ['91T', 91_345_678_912_345, new Config(upperCase: true)],
