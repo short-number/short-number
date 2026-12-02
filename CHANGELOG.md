@@ -2,6 +2,8 @@
 
 ## v4.6.1 (2026-12-02)
 
+- 🐛 Stopped caching the English fallback set under an unknown language code, so `Lang::set('xx')` without overwrites always throws `InvalidArgumentException` instead of working only when an earlier call with overwrites populated the cache. Closes [#57](https://github.com/short-number/short-number/issues/57) by [@SerhiiCho](https://github.com/SerhiiCho).
+
 ## v4.6.0 (2026-11-28)
 
 - ✨ Allow dynamic languages via `Lang::set` with overwrites by falling back to English rules when no set file exists. Now you can dynamically add any language with `Lang::set('xx', $overwrites)`. Closes [#31](https://github.com/short-number/short-number/issues/31).

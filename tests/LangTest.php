@@ -92,12 +92,12 @@ final class LangTest extends TestCase
         Number::short(1000);
     }
 
-    public function testNonExistedLanguageWithoutOverwriteDefaultsToEnglish(): void
+    public function testNonExistedLanguageWithoutOverwriteIsRejected(): void
     {
         Lang::set('xx');
-        $this->assertSame('1k', Number::short(1000));
-        $this->assertSame('1m', Number::short(1_000_000));
-        $this->assertSame('1b', Number::short(1_000_000_000));
+
+        $this->expectException(InvalidArgumentException::class);
+        Number::short(1000);
     }
 
     #[DataProvider('provideUnsupportedLanguages')]
