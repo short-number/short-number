@@ -42,9 +42,19 @@ final class NumberShortener
 
     private function isBelowShorteningThreshold(int $length): bool
     {
-        $firstRule = $this->set->formula[0] ?? null;
+        $smallestInputDigits = $this->smallestInputDigits();
 
-        return $firstRule instanceof FormulaRule && $length < $firstRule->inputDigits;
+        return $smallestInputDigits !== null && $length < $smallestInputDigits;
+    }
+
+    private function smallestInputDigits(): int|null
+    {
+        $inputDigits = array_map(
+            static fn (FormulaRule $rule): int => $rule->inputDigits,
+            $this->set->formula,
+        );
+
+        return $inputDigits === [] ? null : min($inputDigits);
     }
 
     /**

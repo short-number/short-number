@@ -25,6 +25,16 @@ final class NumberShortenerTest extends TestCase
         $this->shorten(10000, $set);
     }
 
+    public function testFormatsNumberWhenRulesAreOutOfOrder(): void
+    {
+        $set = new AbbreviationSet([
+            new FormulaRule(inputDigits: 5, integerDigits: 2, suffix: 'k'),
+            new FormulaRule(inputDigits: 4, integerDigits: 1, suffix: 'k'),
+        ]);
+
+        $this->assertSame('9k', $this->shorten(9999, $set));
+    }
+
     public function testFormatsNineteenDigitNumber(): void
     {
         $set = (new SetLoader())->load('en');

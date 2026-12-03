@@ -118,4 +118,42 @@ final class FormulaRuleTest extends TestCase
             suffix: '万',
         );
     }
+
+    public function testRejectsIntegerDigitsGreaterThanInputDigits(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('integerDigits cannot be greater than inputDigits');
+
+        new FormulaRule(
+            inputDigits: 4,
+            integerDigits: 5,
+            suffix: 'k',
+        );
+    }
+
+    public function testRejectsZeroSignificantDigits(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('significantDigits must be at least 1');
+
+        new FormulaRule(
+            inputDigits: 5,
+            integerDigits: 1,
+            suffix: '万',
+            significantDigits: 0,
+        );
+    }
+
+    public function testRejectsNegativeSignificantDigits(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('significantDigits must be at least 1');
+
+        new FormulaRule(
+            inputDigits: 5,
+            integerDigits: 1,
+            suffix: '万',
+            significantDigits: -1,
+        );
+    }
 }

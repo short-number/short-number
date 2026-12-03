@@ -31,6 +31,16 @@ final class Config
         string|null $suffixSeparator = null,
         bool|null $upperCase = null,
     ) {
+        if ($decimals !== null && $decimals < 0) {
+            trigger_error(
+                '[Short Number]: Negative decimals will throw InvalidArgumentException in v5.0.0.',
+                E_USER_DEPRECATED,
+            );
+
+            // TODO: uncomment below since version v5.0.0 and remove trigger_error above
+            // throw new InvalidArgumentException('decimals must be at least 0');
+        }
+
         $this->decimals = $decimals ?? 0;
         $this->decimalsSeparator = $decimalsSeparator ?? '.';
         $this->suffixSeparator = $suffixSeparator ?? '';
