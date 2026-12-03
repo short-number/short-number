@@ -5,9 +5,19 @@ declare(strict_types=1);
 namespace Serhii\ShortNumber;
 
 use Serhii\ShortNumber\Exceptions\LargeNumberException;
+use Serhii\ShortNumber\Exceptions\MissingRuleException;
 
+/**
+ * @internal
+ */
 final class NumberShortener
 {
+    /**
+     * Longest input supported by the built-in sets,
+     * the length of PHP_INT_MAX on 64-bit.
+     */
+    private const MAX_INPUT_DIGITS = 19;
+
     public function __construct(
         private readonly string $number,
         private readonly AbbreviationSet $set,
@@ -17,10 +27,15 @@ final class NumberShortener
 
     /**
      * @throws LargeNumberException
+     * @throws MissingRuleException
      */
     public function shorten(): string
     {
         $length = strlen($this->number);
+
+        if ($length > self::MAX_INPUT_DIGITS) {
+            throw new LargeNumberException($this->number);
+        }
 
         if ($this->isBelowShorteningThreshold($length)) {
             return $this->number;
@@ -41,7 +56,9 @@ final class NumberShortener
         return $firstRule instanceof FormulaRule && $length < $firstRule->inputDigits;
     }
 
-    /** @throws LargeNumberException */
+    /**
+     * @throws MissingRuleException
+     */
     private function resolveFormula(int $length): FormulaRule
     {
         foreach ($this->set->formula as $rule) {
@@ -50,7 +67,7 @@ final class NumberShortener
             }
         }
 
-        throw new LargeNumberException($this->number);
+        throw new MissingRuleException($length);
     }
 
     private function compose(string $coefficient, string $suffix): string

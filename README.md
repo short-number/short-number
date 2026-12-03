@@ -32,7 +32,7 @@ Number::short(5_935_235); // '5m'
 Number::short(-1234);     // '-1k'
 ```
 
-Numbers below `1000` are returned as is. Numbers are shortened up to 18 digits (`999 quadrillion`), anything larger throws `Serhii\ShortNumber\Exceptions\LargeNumberException`.
+Numbers below `1000` are returned as is. Built-in sets shorten every PHP `int`, up to `PHP_INT_MAX` (`9 quintillion`).
 
 ## Languages
 

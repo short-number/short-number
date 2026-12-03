@@ -25,5 +25,6 @@ return new AbbreviationSet(
         new FormulaRule(inputDigits: 16, integerDigits: 4, suffix: '万亿', significantDigits: 5),
         new FormulaRule(inputDigits: 17, integerDigits: 5, suffix: '万亿', significantDigits: 6),
         new FormulaRule(inputDigits: 18, integerDigits: 6, suffix: '万亿', significantDigits: 7),
+        new FormulaRule(inputDigits: 19, integerDigits: 7, suffix: '万亿', significantDigits: 8),
     ],
 );
