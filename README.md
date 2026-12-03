@@ -6,33 +6,16 @@
 
 Lightweight package shortens given number to a short representation of it. For example **1234** will be formatted to **1k** and **20244023** to **20m**. Package supports multiple languages and can be easily extended with new languages.
 
-### Follow the [full documentation](https://short-number.serhiicho.com/) for this package
+## Important Links
 
-## Requirements
-
-If you use Podman or Docker then requirements are already satisfied by the container image. Otherwise, make sure you have the following installed:
-
-- PHP 8.1 or higher
+- [Documentation](https://short-number.serhiicho.com/)
+- [Packagist](https://packagist.org/packages/serhii/short-number)
 
 ## Installation
 
 ```bash
 composer require serhii/short-number
 ```
-
-## Usage
-
-```php
-use Serhii\ShortNumber\Number;
-
-Number::short(0);         // '0'
-Number::short(999);       // '999'
-Number::short(1234);      // '1k'
-Number::short(5_935_235); // '5m'
-Number::short(-1234);     // '-1k'
-```
-
-Numbers below `1000` are returned as is. Built-in sets shorten every PHP `int`, up to `PHP_INT_MAX` (`9 quintillion`).
 
 ## Languages
 
