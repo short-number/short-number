@@ -3,6 +3,10 @@
 ## v4.8.0 (2026-12-03)
 
 - ✨ `Number::short()` now formats every PHP int, including 19-digit numbers up to `PHP_INT_MAX`, instead of throwing `LargeNumberException`. `LargeNumberException` is never throws and this class will be deleted in `v5.0.0` by [this request](https://github.com/short-number/short-number/issues/74). Closes [#47](https://github.com/short-number/short-number/issues/47) and [#47](https://github.com/short-number/short-number/issues/47) by [@SerhiiCho](https://github.com/SerhiiCho) and [@iyazici00](https://github.com/iyazici00).
+- 🔧 Update Dockerfile from PHP 8.1 to PHP 8.5. Closes [#53](https://github.com/short-number/short-number/issues/53) by by [@SerhiiCho](https://github.com/SerhiiCho).
+- 📃 Update library description inside `composer.json`. Closes [#50](https://github.com/short-number/short-number/issues/50) by by [@SerhiiCho](https://github.com/SerhiiCho).
+- 📃 Improve `README.md` file. Closes [#49](https://github.com/short-number/short-number/issues/49) by by [@SerhiiCho](https://github.com/SerhiiCho).
+- 🔧 Remove empty constructor from `SetLoader` class. Closes [#56](https://github.com/short-number/short-number/issues/56) by by [@SerhiiCho](https://github.com/SerhiiCho).
 
 ## v4.7.1 (2026-12-02)
 
