@@ -6,7 +6,6 @@ namespace Serhii\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Serhii\ShortNumber\Config;
-use Serhii\ShortNumber\Exceptions\LargeNumberException;
 use Serhii\ShortNumber\Number;
 
 final class NumberTest extends TestCase
@@ -41,6 +40,8 @@ final class NumberTest extends TestCase
             ['4q', 4_091_345_678_912_345],
             ['10q', 10_000_000_000_000_000],
             ['999q', 999_999_999_999_999_999],
+            ['1qi', 1_000_000_000_000_000_000],
+            ['9qi', PHP_INT_MAX],
 
             // Test with Configurations
             ['5m', 5_935_235, new Config(decimals: 0)],
@@ -58,21 +59,13 @@ final class NumberTest extends TestCase
         ]);
     }
 
-    public function testLargeNumberExceptionIsThrown(): void
+    public function testFormatsPHPIntMin(): void
     {
-        $this->expectException(LargeNumberException::class);
-        Number::short(1_000_000_000_000_000_000);
+        $this->assertSame('-9qi', Number::short(PHP_INT_MIN));
     }
 
-    public function testPHPIntMinThrowsLargeNumberException(): void
+    public function testFormatsPHPIntMax(): void
     {
-        $this->expectException(LargeNumberException::class);
-        Number::short(PHP_INT_MIN);
-    }
-
-    public function testPHPIntMaxThrowsLargeNumberException(): void
-    {
-        $this->expectException(LargeNumberException::class);
-        Number::short(PHP_INT_MAX);
+        $this->assertSame('9qi', Number::short(PHP_INT_MAX));
     }
 }

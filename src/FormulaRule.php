@@ -23,6 +23,14 @@ final class FormulaRule
         if ($this->integerDigits < 1) {
             throw new InvalidArgumentException('integerDigits must be at least 1');
         }
+
+        if ($this->integerDigits > $this->inputDigits) {
+            throw new InvalidArgumentException('integerDigits cannot be greater than inputDigits');
+        }
+
+        if ($this->significantDigits !== null && $this->significantDigits < 1) {
+            throw new InvalidArgumentException('significantDigits must be at least 1');
+        }
     }
 
     public function formatNumber(string $number, Config $config): string

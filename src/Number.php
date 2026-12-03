@@ -6,7 +6,6 @@ namespace Serhii\ShortNumber;
 
 use InvalidArgumentException;
 use LogicException;
-use Serhii\ShortNumber\Exceptions\LargeNumberException;
 
 final class Number
 {
@@ -39,10 +38,7 @@ final class Number
      * For example, for most languages, the number 1721 will be
      * converted to '1k'. Unless you overwrite the output suffix.
      *
-     * Supports numbers up to 999 quadrillion (18 digits).
-     *
-     * @throws LargeNumberException if the number is too large
-     * or too small to process.
+     * Built-in sets cover every PHP int, up to PHP_INT_MAX (19 digits).
      */
     public static function short(int $number): string
     {
@@ -86,19 +82,9 @@ final class Number
     private function process(int $number): string
     {
         $lang = Lang::current();
-        $isNegative = $number < 0;
-
-        $absolute = str_replace('-', '', (string) $number);
-
         $set = $this->loadSetForLang($lang);
 
-        $result = (new NumberShortener($absolute, $set, $this->config))->shorten();
-
-        if ($isNegative) {
-            $result = '-' . $result;
-        }
-
-        return $result;
+        return (new NumberShortener($number, $set, $this->config))->shorten();
     }
 
     private function loadSetForLang(string $lang): AbbreviationSet

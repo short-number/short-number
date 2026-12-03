@@ -25,4 +25,5 @@ return new AbbreviationSet(formula: [
     new FormulaRule(inputDigits: 16, integerDigits: 1, suffix: 'квадр'),
     new FormulaRule(inputDigits: 17, integerDigits: 2, suffix: 'квадр'),
     new FormulaRule(inputDigits: 18, integerDigits: 3, suffix: 'квадр'),
+    new FormulaRule(inputDigits: 19, integerDigits: 1, suffix: 'квинт'),
 ]);

@@ -4,44 +4,62 @@ declare(strict_types=1);
 
 namespace Serhii\ShortNumber;
 
-use Serhii\ShortNumber\Exceptions\LargeNumberException;
+use Serhii\ShortNumber\Exceptions\MissingRuleException;
 
+/**
+ * @internal
+ */
 final class NumberShortener
 {
     public function __construct(
-        private readonly string $number,
+        private readonly int $number,
         private readonly AbbreviationSet $set,
         private readonly Config $config,
     ) {
     }
 
     /**
-     * @throws LargeNumberException
+     * @throws MissingRuleException
      */
     public function shorten(): string
     {
-        $length = strlen($this->number);
+        $digits = (string) $this->number;
+        $absolute = $this->number < 0 ? substr($digits, 1) : $digits;
+        $length = strlen($absolute);
 
         if ($this->isBelowShorteningThreshold($length)) {
-            return $this->number;
+            return $digits;
         }
 
         $formula = $this->resolveFormula($length);
+        $sign = $this->number < 0 ? '-' : '';
 
-        return $this->compose(
-            $formula->formatNumber($this->number, $this->config),
+        return $sign . $this->compose(
+            $formula->formatNumber($absolute, $this->config),
             $formula->suffix,
         );
     }
 
     private function isBelowShorteningThreshold(int $length): bool
     {
-        $firstRule = $this->set->formula[0] ?? null;
+        $smallestInputDigits = $this->smallestInputDigits();
 
-        return $firstRule instanceof FormulaRule && $length < $firstRule->inputDigits;
+        return $smallestInputDigits !== null && $length < $smallestInputDigits;
     }
 
-    /** @throws LargeNumberException */
+    private function smallestInputDigits(): int|null
+    {
+        $inputDigits = array_map(
+            static fn (FormulaRule $rule): int => $rule->inputDigits,
+            $this->set->formula,
+        );
+
+        return $inputDigits === [] ? null : min($inputDigits);
+    }
+
+    /**
+     * @throws MissingRuleException
+     */
     private function resolveFormula(int $length): FormulaRule
     {
         foreach ($this->set->formula as $rule) {
@@ -50,7 +68,7 @@ final class NumberShortener
             }
         }
 
-        throw new LargeNumberException($this->number);
+        throw new MissingRuleException($length);
     }
 
     private function compose(string $coefficient, string $suffix): string

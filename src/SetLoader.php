@@ -9,10 +9,6 @@ use RuntimeException;
 
 final class SetLoader
 {
-    public function __construct()
-    {
-    }
-
     public function load(string $lang): AbbreviationSet
     {
         if (preg_match('/\A[a-z]{2}\z/', $lang) !== 1) {

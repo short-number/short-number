@@ -1,1 +1,12 @@
-Makefile linguist-vendored
+/.github export-ignore
+/.vscode export-ignore
+/tests export-ignore
+/.dockerignore export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/Dockerfile export-ignore
+/compose.yml export-ignore
+/phpcs.xml.dist export-ignore
+/phpstan.neon.dist export-ignore
+/phpunit.xml.dist export-ignore
+/pint.json export-ignore
