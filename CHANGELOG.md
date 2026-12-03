@@ -2,6 +2,8 @@
 
 ## v5.0.0 (2026-12-05)
 
+- 🔧 Replace `symfony/polyfill-mbstring` dependency with `mbstring` PHP extension. Closes [#71](https://github.com/short-number/short-number/issues/71) by [@SerhiiCho](https://github.com/SerhiiCho).
+
 ## v4.8.0 (2026-12-03)
 
 - ✨ `Number::short()` now formats every PHP int, including 19-digit numbers up to `PHP_INT_MAX`, instead of throwing `LargeNumberException`. `LargeNumberException` is never throws and this class will be deleted in `v5.0.0` by [this request](https://github.com/short-number/short-number/issues/74). Closes [#47](https://github.com/short-number/short-number/issues/47) and [#51](https://github.com/short-number/short-number/issues/47) by [@SerhiiCho](https://github.com/SerhiiCho) and [@iyazici00](https://github.com/iyazici00).
