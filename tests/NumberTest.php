@@ -67,7 +67,15 @@ final class NumberTest extends TestCase
     public function testPHPIntMinThrowsLargeNumberException(): void
     {
         $this->expectException(LargeNumberException::class);
+        $this->expectExceptionMessage('Number ' . PHP_INT_MIN . ' is too large to process');
         Number::short(PHP_INT_MIN);
+    }
+
+    public function testLargeNegativeNumberExceptionKeepsMinusSign(): void
+    {
+        $this->expectException(LargeNumberException::class);
+        $this->expectExceptionMessage('Number -1000000000000000000 is too large to process');
+        Number::short(-1_000_000_000_000_000_000);
     }
 
     public function testPHPIntMaxThrowsLargeNumberException(): void

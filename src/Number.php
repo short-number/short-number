@@ -86,19 +86,9 @@ final class Number
     private function process(int $number): string
     {
         $lang = Lang::current();
-        $isNegative = $number < 0;
-
-        $absolute = str_replace('-', '', (string) $number);
-
         $set = $this->loadSetForLang($lang);
 
-        $result = (new NumberShortener($absolute, $set, $this->config))->shorten();
-
-        if ($isNegative) {
-            $result = '-' . $result;
-        }
-
-        return $result;
+        return (new NumberShortener($number, $set, $this->config))->shorten();
     }
 
     private function loadSetForLang(string $lang): AbbreviationSet

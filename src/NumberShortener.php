@@ -9,7 +9,7 @@ use Serhii\ShortNumber\Exceptions\LargeNumberException;
 final class NumberShortener
 {
     public function __construct(
-        private readonly string $number,
+        private readonly int $number,
         private readonly AbbreviationSet $set,
         private readonly Config $config,
     ) {
@@ -20,16 +20,19 @@ final class NumberShortener
      */
     public function shorten(): string
     {
-        $length = strlen($this->number);
+        $digits = (string) $this->number;
+        $absolute = $this->number < 0 ? substr($digits, 1) : $digits;
+        $length = strlen($absolute);
 
         if ($this->isBelowShorteningThreshold($length)) {
-            return $this->number;
+            return $digits;
         }
 
         $formula = $this->resolveFormula($length);
+        $sign = $this->number < 0 ? '-' : '';
 
-        return $this->compose(
-            $formula->formatNumber($this->number, $this->config),
+        return $sign . $this->compose(
+            $formula->formatNumber($absolute, $this->config),
             $formula->suffix,
         );
     }
