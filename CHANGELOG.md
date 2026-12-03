@@ -2,7 +2,7 @@
 
 ## v4.8.0 (2026-12-03)
 
-- ✨ `Number::short()` now formats every PHP int, including 19-digit numbers up to `PHP_INT_MAX`, instead of throwing `LargeNumberException`. `LargeNumberException` is never throws and this class will be deleted in the next major version. Closes [#47](https://github.com/short-number/short-number/issues/47) and [#47](https://github.com/short-number/short-number/issues/47) by [@SerhiiCho](https://github.com/SerhiiCho) and [@iyazici00](https://github.com/iyazici00).
+- ✨ `Number::short()` now formats every PHP int, including 19-digit numbers up to `PHP_INT_MAX`, instead of throwing `LargeNumberException`. `LargeNumberException` is never throws and this class will be deleted in `v5.0.0` by [this request](https://github.com/short-number/short-number/issues/74). Closes [#47](https://github.com/short-number/short-number/issues/47) and [#47](https://github.com/short-number/short-number/issues/47) by [@SerhiiCho](https://github.com/SerhiiCho) and [@iyazici00](https://github.com/iyazici00).
 
 ## v4.7.1 (2026-12-02)
 
