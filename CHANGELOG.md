@@ -2,8 +2,11 @@
 
 ## v5.0.0 (2026-12-05)
 
+[Upgrade from `4.x` to `5.x` guide](https://short-number.serhiicho.com/5.x/upgrade).
+
 - 🔧 Replace `symfony/polyfill-mbstring` dependency with `mbstring` PHP extension. Closes [#71](https://github.com/short-number/short-number/issues/71) by [@SerhiiCho](https://github.com/SerhiiCho).
 - 🔧 BREAKING CHANGE! Dropped support for PHP 8.2 and lower. Use PHP 8.3 or higher.
+- 🔧 BREAKING CHANGE! Replace deprecation warnings with actual exception. Closes [#69](https://github.com/short-number/short-number/issues/69) by [@SerhiiCho](https://github.com/SerhiiCho).
 
 ## v4.8.0 (2026-12-03)
 
@@ -89,7 +92,7 @@
 
 ## v4.0.0 (2024-12-17)
 
-> [Upgrade from 3.x to 4.x Guide](https://short-number.serhiicho.com/4.x/upgrade.html)
+> [Upgrade from 3.x to 4.x Guide](https://short-number.serhiicho.com/4.x/upgrade)
 
 - Breaking Changes
   - ⚠️ Deleted `Serhii\ShortNumber\Rule` class

@@ -150,26 +150,10 @@ final class LangTest extends TestCase
     }
 
     #[DataProvider('provideMalformedLanguages')]
-    public function testMalformedLanguagesFallBackToEnglishWithDeprecation(string $lang): void
+    public function testMalformedLanguagesThrowsException(string $lang): void
     {
-        $deprecations = [];
-
-        set_error_handler(function (int $errno, string $message) use (&$deprecations): bool {
-            $deprecations[] = $message;
-
-            return true;
-        }, E_USER_DEPRECATED);
-
-        try {
-            Lang::set($lang);
-            $this->assertSame('en', Lang::current());
-            $this->assertSame('1k', Number::short(1000));
-        } finally {
-            restore_error_handler();
-        }
-
-        $this->assertCount(1, $deprecations);
-        $this->assertStringContainsString('v5.0.0', $deprecations[0]);
+        $this->expectException(InvalidArgumentException::class);
+        Lang::set($lang);
     }
 
     public static function provideMalformedLanguages(): array
@@ -182,18 +166,5 @@ final class LangTest extends TestCase
             ['1u-RU'],
             [''],
         ];
-    }
-
-    public function testMalformedLanguageWithOverwritesFallsBackToEnglish(): void
-    {
-        set_error_handler(static fn (): bool => true, E_USER_DEPRECATED);
-
-        try {
-            Lang::set('xxx', ['k' => ' tsd']);
-        } finally {
-            restore_error_handler();
-        }
-
-        $this->assertSame('1 tsd', Number::short(1000));
     }
 }

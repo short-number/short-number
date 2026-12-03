@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Serhii\ShortNumber;
 
+use InvalidArgumentException;
+
 class Lang
 {
     public const DEFAULT_LANG = 'en';
@@ -21,8 +23,6 @@ class Lang
      * like 'en' or 'ru' as the argument.
      * Locale variants like 'ru-RU', 'en_US' or 'RU' are also accepted
      * and normalized to their two-letter language code.
-     * Malformed codes fall back to English and trigger a deprecation
-     * notice until v5.0.0.
      * Default language is English.
      *
      * @param string $lang ISO 639-1 of the language
@@ -43,24 +43,11 @@ class Lang
     {
         $code = strtolower(trim($lang));
 
-        if (self::isValidLocale($code)) {
-            return substr($code, 0, 2);
+        if (!self::isValidLocale($code)) {
+            throw new InvalidArgumentException("[Short Number]: Unsupported language '{$lang}'");
         }
 
-        trigger_error(
-            "[Short Number]: Language code '{$lang}' is malformed and will throw "
-            . 'InvalidArgumentException in v5.0.0. Falling back to English.',
-            E_USER_DEPRECATED,
-        );
-
-        // if (!self::isValidLocale($code)) {
-        //     throw new InvalidArgumentException("[Short Number]: Unsupported language '{$lang}'");
-        // }
-
-        // return substr($code, 0, 2);
-
-        // TODO: replace deprecation with throw InvalidArgumentException in v5.0.0
-        return self::DEFAULT_LANG;
+        return substr($code, 0, 2);
     }
 
     private static function isValidLocale(string $code): bool
