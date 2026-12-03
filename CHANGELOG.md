@@ -3,6 +3,7 @@
 ## v5.0.0 (2026-12-05)
 
 - 🔧 Replace `symfony/polyfill-mbstring` dependency with `mbstring` PHP extension. Closes [#71](https://github.com/short-number/short-number/issues/71) by [@SerhiiCho](https://github.com/SerhiiCho).
+- 🔧 BREAKING CHANGE! Dropped support for PHP 8.2 and lower. Use PHP 8.3 or higher.
 
 ## v4.8.0 (2026-12-03)
 
