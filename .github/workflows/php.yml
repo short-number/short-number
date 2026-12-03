@@ -30,7 +30,7 @@ jobs:
       - name: Install composer dependencies
         run: |
           composer validate
-          composer install --prefer-dist --no-progress --no-suggest
+          composer install --prefer-dist --no-progress
 
       - name: Run tests and checks
         run: composer check
