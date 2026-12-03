@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Serhii\ShortNumber;
 
-use Serhii\ShortNumber\Exceptions\LargeNumberException;
 use Serhii\ShortNumber\Exceptions\MissingRuleException;
 
 /**
@@ -12,39 +11,31 @@ use Serhii\ShortNumber\Exceptions\MissingRuleException;
  */
 final class NumberShortener
 {
-    /**
-     * Longest input supported by the built-in sets,
-     * the length of PHP_INT_MAX on 64-bit.
-     */
-    private const MAX_INPUT_DIGITS = 19;
-
     public function __construct(
-        private readonly string $number,
+        private readonly int $number,
         private readonly AbbreviationSet $set,
         private readonly Config $config,
     ) {
     }
 
     /**
-     * @throws LargeNumberException
      * @throws MissingRuleException
      */
     public function shorten(): string
     {
-        $length = strlen($this->number);
-
-        if ($length > self::MAX_INPUT_DIGITS) {
-            throw new LargeNumberException($this->number);
-        }
+        $digits = (string) $this->number;
+        $absolute = $this->number < 0 ? substr($digits, 1) : $digits;
+        $length = strlen($absolute);
 
         if ($this->isBelowShorteningThreshold($length)) {
-            return $this->number;
+            return $digits;
         }
 
         $formula = $this->resolveFormula($length);
+        $sign = $this->number < 0 ? '-' : '';
 
-        return $this->compose(
-            $formula->formatNumber($this->number, $this->config),
+        return $sign . $this->compose(
+            $formula->formatNumber($absolute, $this->config),
             $formula->suffix,
         );
     }
