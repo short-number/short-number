@@ -9,11 +9,11 @@
         "symfony/polyfill-mbstring": "v1.43.3"
     },
     "require-dev": {
-        "phpunit/phpunit": "^10.5.38",
-        "symfony/var-dumper": "^6.4.15",
-        "phpstan/phpstan": "^2.0.3",
-        "squizlabs/php_codesniffer": "^3.11.1",
-        "laravel/pint": "v1.18.3"
+        "phpunit/phpunit": "^10.5.67",
+        "symfony/var-dumper": "^6.4.51",
+        "phpstan/phpstan": "^2.3.7",
+        "squizlabs/php_codesniffer": "^3.13.6",
+        "laravel/pint": "v1.32.3"
     },
     "license": "MIT",
     "authors": [
