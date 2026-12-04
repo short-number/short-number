@@ -12,26 +12,7 @@ use Serhii\ShortNumber\Exceptions\MissingRuleException;
 
 final class Number
 {
-    /**
-     * @var array<string,AbbreviationSet>
-     */
-    private static array $cache;
-
-    private SetLoader $setLoader;
-    private Config $config;
-
-    private static self|null $instance = null;
-
-    private function __construct()
-    {
-        $this->setLoader = new SetLoader();
-        $this->config = new Config();
-    }
-
-    public static function singleton(): self
-    {
-        return self::$instance ?? (self::$instance = new self());
-    }
+    private static Config|null $config = null;
 
     /**
      * Converts given number to its short representation form
@@ -54,7 +35,12 @@ final class Number
      */
     public static function short(int $number, string|null $lang = null): string
     {
-        return self::singleton()->process($number, $lang);
+        $lang = $lang === null ? Lang::current() : Lang::normalize($lang);
+        $overwrites = Lang::getOverwrites()[$lang] ?? null;
+        $set = Lang::resolveSet($lang);
+        $config = self::$config ??= new Config();
+
+        return (new NumberShortener($number, $set, $config, $overwrites))->shorten();
     }
 
     /**
@@ -65,9 +51,12 @@ final class Number
      */
     public static function configure(Config $config): void
     {
-        $instance = self::singleton();
-        $instance->assertConfigNotLocked();
-        $instance->config = $config;
+        if (ConfigLock::isLocked()) {
+            $msg = '[Short Number]: Configuration is already set and cannot be changed.';
+            throw new LogicException($msg);
+        }
+
+        self::$config = $config;
     }
 
     /**
@@ -79,57 +68,7 @@ final class Number
      */
     public static function configureOnce(Config $config): void
     {
-        $instance = self::singleton();
-        $instance->assertConfigNotLocked();
-        $instance->config = $config;
+        self::configure($config);
         ConfigLock::lock();
-    }
-
-    /**
-     * @throws LogicException when the configuration is already locked
-     */
-    private function assertConfigNotLocked(): void
-    {
-        if (!ConfigLock::isLocked()) {
-            return;
-        }
-
-        throw new LogicException(
-            '[Short Number]: Configuration is already set and cannot be changed.',
-        );
-    }
-
-    /**
-     * @param non-empty-string|null $lang
-     *
-     * @throws InvalidArgumentException when the language code is malformed
-     * @throws LanguageNotFoundException when the language is not registered
-     * @throws MissingRuleException when the language has no rule for the number's digit count
-     * @throws RuntimeException when a built-in language set fails to load
-     */
-    private function process(int $number, string|null $lang): string
-    {
-        $lang = $lang === null ? Lang::current() : Lang::normalize($lang);
-        $overwrites = Lang::getOverwrites()[$lang] ?? null;
-        $set = Lang::getRegisteredSet($lang) ?? $this->loadCached($lang);
-
-        $shortener = new NumberShortener($number, $set, $this->config, $overwrites);
-
-        return $shortener->shorten();
-    }
-
-    /**
-     * @param non-empty-string $lang
-     *
-     * @throws LanguageNotFoundException when the language is not registered
-     * @throws RuntimeException when a built-in language set fails to load
-     */
-    private function loadCached(string $lang): AbbreviationSet
-    {
-        try {
-            return self::$cache[$lang] ??= $this->setLoader->load($lang);
-        } catch (InvalidArgumentException) {
-            throw new LanguageNotFoundException($lang);
-        }
     }
 }

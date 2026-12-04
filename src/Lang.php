@@ -200,10 +200,12 @@ class Lang
     /**
      * @param non-empty-string $lang
      *
+     * @internal
+     *
      * @throws LanguageNotFoundException when the language is not registered
      * @throws RuntimeException when a built-in language set fails to load
      */
-    private static function resolveSet(string $lang): AbbreviationSet
+    public static function resolveSet(string $lang): AbbreviationSet
     {
         $set = self::findSet($lang);
 
@@ -230,16 +232,6 @@ class Lang
         } catch (InvalidArgumentException) {
             return null;
         }
-    }
-
-    /**
-     * @param non-empty-string $lang
-     *
-     * @internal
-     */
-    public static function getRegisteredSet(string $lang): AbbreviationSet|null
-    {
-        return self::$registeredSets[$lang] ?? null;
     }
 
     /**

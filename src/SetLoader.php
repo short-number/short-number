@@ -10,6 +10,11 @@ use RuntimeException;
 final class SetLoader
 {
     /**
+     * @var array<non-empty-string,AbbreviationSet>
+     */
+    private static array $cache = [];
+
+    /**
      * @param non-empty-string $lang
      *
      * @throws InvalidArgumentException when the language set does not exist
@@ -17,6 +22,10 @@ final class SetLoader
      */
     public function load(string $lang): AbbreviationSet
     {
+        if (isset(self::$cache[$lang])) {
+            return self::$cache[$lang];
+        }
+
         if (preg_match('/\A[a-z]{2}\z/', $lang) !== 1) {
             throw new InvalidArgumentException("[Short Number]: Unsupported language '{$lang}'");
         }
@@ -33,6 +42,6 @@ final class SetLoader
             throw new RuntimeException("[Short Number]: Failed to load set from {$path}");
         }
 
-        return $set;
+        return self::$cache[$lang] = $set;
     }
 }
