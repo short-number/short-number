@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Serhii\ShortNumber;
 
 use InvalidArgumentException;
+use LogicException;
 
 class Lang
 {
@@ -25,11 +26,18 @@ class Lang
      * and normalized to their two-letter language code.
      * Default language is English.
      *
+     * After configureOnce(), the language is locked and cannot be changed.
+     * Pass an explicit language to Number::short() instead.
+     *
      * @param string $lang ISO 639-1 of the language
      * @param array<string,string>|null $overwrites
+     *
+     * @throws LogicException when the language is locked by configureOnce()
      */
     public static function set(string $lang, array|null $overwrites = null): void
     {
+        self::assertNotLocked();
+
         $lang = self::normalize($lang);
 
         self::$lang = $lang;
@@ -39,7 +47,27 @@ class Lang
         }
     }
 
-    private static function normalize(string $lang): string
+    private static function assertNotLocked(): void
+    {
+        if (!ConfigLock::isLocked()) {
+            return;
+        }
+
+        throw new LogicException(
+            '[Short Number]: Language is already locked and cannot be changed.',
+        );
+    }
+
+    /**
+     * Normalizes a locale variant to its two-letter language code.
+     * For example, 'ru-RU' and 'RU' are normalized to 'ru'.
+     *
+     * @internal This method is strictly internal and may be removed at any
+     * point in time. Do not call it directly.
+     *
+     * @throws InvalidArgumentException for malformed language codes
+     */
+    public static function normalize(string $lang): string
     {
         $code = strtolower(trim($lang));
 
@@ -65,9 +93,12 @@ class Lang
 
     /**
      * Set the language and overwrites to the default values.
+     *
+     * @throws LogicException when the language is locked by configureOnce()
      */
     public static function resetToDefaults(): void
     {
+        self::assertNotLocked();
         self::$lang = self::DEFAULT_LANG;
         self::$overwrites = self::DEFAULT_OVERWRITES;
     }
@@ -79,9 +110,12 @@ class Lang
 
     /**
      * @param array<string,array<string,string>> $overwrites
+     *
+     * @throws LogicException when the language is locked by configureOnce()
      */
     public static function setOverwrites(array $overwrites): void
     {
+        self::assertNotLocked();
         self::$overwrites = $overwrites;
     }
 

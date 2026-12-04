@@ -16,7 +16,6 @@ final class Number
 
     private SetLoader $setLoader;
     private Config $config;
-    private bool $configLocked = false;
 
     private static self|null $instance = null;
 
@@ -39,10 +38,13 @@ final class Number
      * converted to '1k'. Unless you overwrite the output suffix.
      *
      * Built-in sets cover every PHP int, up to PHP_INT_MAX (19 digits).
+     *
+     * Pass a language code to use it for this call only, without
+     * changing the configured language.
      */
-    public static function short(int $number): string
+    public static function short(int $number, string|null $lang = null): string
     {
-        return self::singleton()->process($number);
+        return self::singleton()->process($number, $lang);
     }
 
     /**
@@ -58,7 +60,8 @@ final class Number
 
     /**
      * Sets the configuration and prevents any further changes.
-     * Changing the language with Lang::set() is still allowed.
+     * This also locks the language and translation overwrites, so
+     * use the language argument of Number::short() for per-call overrides.
      *
      * @throws LogicException when the configuration is already locked
      */
@@ -67,32 +70,40 @@ final class Number
         $instance = self::singleton();
         $instance->assertConfigNotLocked();
         $instance->config = $config;
-        $instance->configLocked = true;
+        ConfigLock::lock();
     }
 
     private function assertConfigNotLocked(): void
     {
-        if ($this->configLocked) {
-            throw new LogicException(
-                '[Short Number]: Configuration is already set and cannot be changed.',
-            );
+        if (!ConfigLock::isLocked()) {
+            return;
         }
+
+        throw new LogicException(
+            '[Short Number]: Configuration is already set and cannot be changed.',
+        );
     }
 
-    private function process(int $number): string
+    private function process(int $number, string|null $lang): string
     {
-        $lang = Lang::current();
-        $set = $this->loadSetForLang($lang);
+        $lang = $lang === null ? Lang::current() : Lang::normalize($lang);
+        $overwrites = Lang::getOverwrites()[$lang] ?? null;
+        $set = $this->loadSetForLang($lang, $overwrites);
 
-        return (new NumberShortener($number, $set, $this->config))->shorten();
+        $shortener = new NumberShortener($number, $set, $this->config, $overwrites);
+
+        return $shortener->shorten();
     }
 
-    private function loadSetForLang(string $lang): AbbreviationSet
+    /**
+     * @param array<string,string>|null $overwrites
+     */
+    private function loadSetForLang(string $lang, array|null $overwrites): AbbreviationSet
     {
         try {
             return $this->loadCached($lang);
         } catch (InvalidArgumentException $e) {
-            if (Lang::getLangOverwrites() === null) {
+            if ($overwrites === null) {
                 throw $e;
             }
 

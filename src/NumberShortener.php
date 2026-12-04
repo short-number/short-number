@@ -11,10 +11,14 @@ use Serhii\ShortNumber\Exceptions\MissingRuleException;
  */
 final class NumberShortener
 {
+    /**
+     * @param array<string,string>|null $overwrites
+     */
     public function __construct(
         private readonly int $number,
         private readonly AbbreviationSet $set,
         private readonly Config $config,
+        private readonly array|null $overwrites = null,
     ) {
     }
 
@@ -78,7 +82,7 @@ final class NumberShortener
 
     private function localize(string $text): string
     {
-        $overwrites = Lang::getLangOverwrites();
+        $overwrites = $this->overwrites;
 
         if (is_array($overwrites) && array_key_exists($text, $overwrites)) {
             $text = (string) $overwrites[$text];

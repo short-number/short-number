@@ -57,13 +57,39 @@ final class NumberConfigureOnceTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testLanguageCanStillBeChangedAfterConfigureOnce(): void
+    public function testLanguageCannotBeChangedAfterConfigureOnce(): void
     {
         Number::configureOnce(new Config(decimals: 1));
 
+        $this->expectException(LogicException::class);
         Lang::set('ru');
-
-        $this->assertSame('5.9млн', Number::short(5_935_235));
     }
 
+    #[RunInSeparateProcess]
+    public function testOverwritesCannotBeChangedAfterConfigureOnce(): void
+    {
+        Number::configureOnce(new Config());
+
+        $this->expectException(LogicException::class);
+        Lang::setOverwrites(['en' => ['k' => 'kilo']]);
+    }
+
+    #[RunInSeparateProcess]
+    public function testResetToDefaultsIsRejectedAfterConfigureOnce(): void
+    {
+        Number::configureOnce(new Config());
+
+        $this->expectException(LogicException::class);
+        Lang::resetToDefaults();
+    }
+
+    #[RunInSeparateProcess]
+    public function testPerCallLanguageStillWorksAfterConfigureOnce(): void
+    {
+        Number::configureOnce(new Config(decimals: 1));
+
+        $this->assertSame('5.9m', Number::short(5_935_235));
+        $this->assertSame('5.9млн', Number::short(5_935_235, 'ru'));
+        $this->assertSame('593.5万', Number::short(5_935_235, 'ja'));
+    }
 }
