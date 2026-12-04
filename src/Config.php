@@ -6,26 +6,26 @@ namespace Serhii\ShortNumber;
 
 use InvalidArgumentException;
 
-final class Config
+final readonly class Config
 {
     /**
      * Number of fractional digits to show when a fixed decimal
      * count is configured. Padded with zeros when the number has
      * fewer digits.
      */
-    public readonly int $decimals;
+    public int $decimals;
 
     /** Separator between integer and fractional parts. */
-    public readonly string $decimalsSeparator;
+    public string $decimalsSeparator;
 
     /** Separator between the number and its abbreviation suffix. */
-    public readonly string $suffixSeparator;
+    public string $suffixSeparator;
 
     /** Whether to uppercase the formatted suffix text. */
-    public readonly bool $upperCase;
+    public bool $upperCase;
 
     /** Whether the decimal count was explicitly provided. */
-    public readonly bool $decimalsConfigured;
+    public bool $decimalsConfigured;
 
     /**
      * @throws InvalidArgumentException when decimals is negative

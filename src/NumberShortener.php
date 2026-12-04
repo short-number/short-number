@@ -9,16 +9,16 @@ use Serhii\ShortNumber\Exceptions\MissingRuleException;
 /**
  * @internal
  */
-final class NumberShortener
+final readonly class NumberShortener
 {
     /**
      * @param array<string,string>|null $overwrites
      */
     public function __construct(
-        private readonly int $number,
-        private readonly AbbreviationSet $set,
-        private readonly Config $config,
-        private readonly array|null $overwrites = null,
+        private int $number,
+        private AbbreviationSet $set,
+        private Config $config,
+        private array|null $overwrites = null,
     ) {
     }
 

@@ -16,8 +16,8 @@ use Serhii\ShortNumber\Exceptions\LanguageNotFoundException;
  */
 class Lang
 {
-    public const DEFAULT_LANG = 'en';
-    public const DEFAULT_OVERWRITES = [];
+    public const string DEFAULT_LANG = 'en';
+    public const array DEFAULT_OVERWRITES = [];
 
     /** @var non-empty-string */
     private static string $lang = self::DEFAULT_LANG;
