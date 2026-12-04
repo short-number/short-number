@@ -27,6 +27,9 @@ final class Config
     /** Whether the decimal count was explicitly provided. */
     public readonly bool $decimalsConfigured;
 
+    /**
+     * @throws InvalidArgumentException when decimals is negative
+     */
     public function __construct(
         int|null $decimals = null,
         string|null $decimalsSeparator = null,

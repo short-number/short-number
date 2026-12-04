@@ -6,6 +6,7 @@ namespace Serhii\Tests;
 
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use Serhii\ShortNumber\Exceptions\LanguageNotFoundException;
 use Serhii\ShortNumber\Lang;
 use Serhii\ShortNumber\Number;
 
@@ -66,11 +67,9 @@ final class LanguageIsolationTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testUnknownExplicitLanguageFallsBackWhenOverwritesAreGiven(): void
+    public function testOverwritesRejectUnknownLanguage(): void
     {
+        $this->expectException(LanguageNotFoundException::class);
         Lang::setOverwrites(['xx' => ['m' => ' xmil']]);
-        Lang::set('xx');
-
-        $this->assertSame('5 xmil', Number::short(5_935_235, 'xx'));
     }
 }

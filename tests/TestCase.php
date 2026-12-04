@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Serhii\Tests;
 
+use ReflectionProperty;
 use Serhii\ShortNumber\Config;
 use Serhii\ShortNumber\Lang;
 use Serhii\ShortNumber\Number;
@@ -14,6 +15,8 @@ class TestCase extends \PHPUnit\Framework\TestCase
     {
         parent::setUp();
         Lang::resetToDefaults();
+        $registeredSets = new ReflectionProperty(Lang::class, 'registeredSets');
+        $registeredSets->setValue(null, []);
     }
 
     public function tearDown(): void

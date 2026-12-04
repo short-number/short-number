@@ -4,71 +4,139 @@ declare(strict_types=1);
 
 namespace Serhii\Tests;
 
+use BadMethodCallException;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Serhii\ShortNumber\Exceptions\LanguageAlreadyExistsException;
+use Serhii\ShortNumber\Exceptions\LanguageNotFoundException;
+use Serhii\ShortNumber\Exceptions\MissingRuleException;
+use Serhii\ShortNumber\FormulaRule;
 use Serhii\ShortNumber\Lang;
 use Serhii\ShortNumber\Number;
 
 final class LangTest extends TestCase
 {
-    #[DataProvider('provideCurrentLanguageOverwrites')]
-    public function testCurrentLanguageOverwrites(string $expect, int $number, array $overwrites): void
+    public function testSetRequiresRegisteredLanguage(): void
     {
-        Lang::set('en', overwrites: $overwrites);
-        $this->assertSame($expect, Number::short($number));
+        $this->expectException(LanguageNotFoundException::class);
+        Lang::set('xx');
     }
 
-    public static function provideCurrentLanguageOverwrites(): array
+    public function testSetRejectsRemovedSecondArgument(): void
     {
-        return [
-            ['1kilo', 1000, ['k' => 'kilo']],
-            ['33k', 33000, ['k' => 'k']],
-            ['123 kilo', 123456, ['k' => ' kilo']],
-            ['-1kilo', -1123, ['k' => 'kilo']],
-            ['-33k', -33193, ['k' => 'k']],
-            ['-123 kilo', -123654, ['k' => ' kilo']],
-            ['1thousand', 1000, ['k' => 'thousand', 't' => 'trillion']],
-        ];
+        $this->expectException(BadMethodCallException::class);
+        $this->expectExceptionMessage('Lang::setOverwrites()');
+        Lang::set('en', ['k' => 'kilo']);
     }
 
-    #[DataProvider('provideSetOverwrites')]
-    public function testSetOverwrites(string $expect, int $number, string $lang, array $overwrites): void
+    public function testSetOverwritesAreIndependentOfLanguageSelection(): void
     {
-        Lang::set($lang);
-        Lang::setOverwrites($overwrites);
-        $this->assertSame($expect, Number::short($number));
+        Lang::setOverwrites(['en' => ['k' => 'kilo']]);
+        Lang::set('ru');
+        Lang::set('en');
+
+        $this->assertSame('1kilo', Number::short(1000));
     }
 
-    public static function provideSetOverwrites(): array
+    public function testRegisterMakesFormulaAvailableWithoutSelectingIt(): void
     {
-        return [
-            ['1kilo', 1000, 'en', ['en' => ['k' => 'kilo']]],
-            ['2тыс', 2000, 'ru', ['en' => ['k' => '']]],
-            ['11т', 11000, 'ru', ['en' => ['k' => 'k'], 'ru' => ['тыс' => 'т']]],
-            ['10 тысяч', 10000, 'ru', ['ru' => ['тыс' => ' тысяч']]],
-            ['9', 9000, 'ru', ['ru' => ['тыс' => '']]],
-            ['-1kilo', -1000, 'en', ['en' => ['k' => 'kilo']]],
-            ['-2тыс', -2999, 'ru', ['en' => ['k' => '']]],
-            ['-11т', -11111, 'ru', ['en' => ['k' => 'k'], 'ru' => ['тыс' => 'т']]],
-            ['-10 тысяч', -10923, 'ru', ['ru' => ['тыс' => ' тысяч']]],
-            ['-9', -9923, 'ru', ['ru' => ['тыс' => '']]],
-        ];
+        Lang::register('xx', $this->customFormula());
+
+        $this->assertSame('en', Lang::current());
+
+        Lang::set('xx');
+        $this->assertSame('1xk', Number::short(1500));
     }
 
-    public function testEmptyArrayOverwritesReplaceExistingSuffixes(): void
+    public function testRegisterRejectsExistingBuiltInLanguage(): void
     {
-        Lang::set('en', overwrites: ['k' => 'thousand']);
-        $this->assertSame('1thousand', Number::short(1000));
+        $this->expectException(LanguageAlreadyExistsException::class);
+        Lang::register('en', $this->customFormula());
+    }
 
-        Lang::set('en', overwrites: []);
+    public function testRegisterRejectsLanguageRegisteredPreviously(): void
+    {
+        Lang::register('xx', $this->customFormula());
+
+        $this->expectException(LanguageAlreadyExistsException::class);
+        Lang::register('xx', $this->customFormula());
+    }
+
+    public function testRegisteredFormulaUsesSameMissingRuleBehavior(): void
+    {
+        Lang::register('xx', [
+            new FormulaRule(inputDigits: 4, integerDigits: 1, suffix: 'xk'),
+        ]);
+
+        Lang::set('xx');
+
+        $this->expectException(MissingRuleException::class);
+        Number::short(10_000);
+    }
+
+    public function testSetOverwritesRejectsUnknownLanguage(): void
+    {
+        $this->expectException(LanguageNotFoundException::class);
+        Lang::setOverwrites(['xx' => ['k' => 'xk']]);
+    }
+
+    public function testSetOverwritesRejectsUnknownSuffix(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Lang::setOverwrites(['en' => ['K' => 'kilo']]);
+    }
+
+    public function testOverwriteAppliesToAllRulesUsingSameSuffix(): void
+    {
+        Lang::setOverwrites(['en' => ['k' => ' thousand']]);
+
+        $this->assertSame('1 thousand', Number::short(1000));
+        $this->assertSame('12 thousand', Number::short(12_345));
+        $this->assertSame('123 thousand', Number::short(123_456));
+    }
+
+    public function testOverwritesDoNotChain(): void
+    {
+        Lang::setOverwrites(['en' => ['k' => 'm', 'm' => 'M']]);
+        $this->assertSame('1m', Number::short(1000));
+    }
+
+    public function testSetOverwritesReplacesPreviousOverwrites(): void
+    {
+        Lang::setOverwrites(['en' => ['k' => 'kilo']]);
+        Lang::setOverwrites(['en' => ['m' => 'million']]);
+
+        $this->assertSame('1k', Number::short(1000));
+        $this->assertSame('1million', Number::short(1_000_000));
+    }
+
+    public function testEmptyOverwritesClearPreviousOverwrites(): void
+    {
+        Lang::setOverwrites(['en' => ['k' => 'kilo']]);
+        Lang::setOverwrites([]);
+
         $this->assertSame('1k', Number::short(1000));
     }
 
-    public function testSetWithoutOverwritesLeavesPreviousOverwrites(): void
+    public function testFailedOverwriteValidationLeavesPreviousOverwritesIntact(): void
     {
-        Lang::set('en', overwrites: ['k' => 'thousand']);
-        Lang::set('en');
-        $this->assertSame('1thousand', Number::short(1000));
+        Lang::setOverwrites(['en' => ['k' => 'kilo']]);
+
+        try {
+            Lang::setOverwrites(['en' => ['k' => 'thousand'], 'xx' => ['k' => 'xk']]);
+            $this->fail('Expected unknown language exception');
+        } catch (LanguageNotFoundException) {
+            $this->assertSame('1kilo', Number::short(1000));
+        }
+    }
+
+    public function testOverwritesWorkWithRegisteredLanguages(): void
+    {
+        Lang::register('xx', $this->customFormula());
+        Lang::setOverwrites(['xx' => ['xk' => 'xK']]);
+        Lang::set('xx');
+
+        $this->assertSame('1xK', Number::short(1500));
     }
 
     #[DataProvider('provideLocaleVariants')]
@@ -92,79 +160,22 @@ final class LangTest extends TestCase
         ];
     }
 
-    public function testLocaleVariantWithOverwritesWorks(): void
-    {
-        Lang::set('ru-RU', ['тыс' => ' тысяч']);
-        $this->assertSame('10 тысяч', Number::short(10000));
-    }
-
-    public function testLocaleVariantWithOverwritesWorksWhenCalledWithTwoLetters(): void
-    {
-        Lang::set('xx-YY', ['k' => ' KK']);
-        Lang::set('xx');
-        $this->assertSame('10 KK', Number::short(10000));
-    }
-
-    public function testCustomOverwritesOnlyCareAboutFirstTwoLetters(): void
-    {
-        Lang::set('xx-YY', ['k' => ' K1']);
-        $this->assertSame('10 K1', Number::short(10000));
-
-        Lang::set('xx-QQ', ['k' => ' K2']);
-        $this->assertSame('10 K2', Number::short(10000));
-
-        Lang::set('xx');
-        $this->assertSame('10 K2', Number::short(10000));
-
-        Lang::set('xx-YY');
-        $this->assertSame('10 K2', Number::short(10000));
-    }
-
-    public function testNonExistedLanguageWithOverwritesWorks(): void
-    {
-        Lang::set('xx', ['k' => ' tsd']);
-        $this->assertSame('1 tsd', Number::short(1000));
-
-        Lang::set('cc', ['k' => ' tsd', 'm' => ' mil']);
-        $this->assertSame('1 mil', Number::short(1_000_000));
-    }
-
-    public function testFallbackSetIsNotCachedUnderUnknownLanguageCode(): void
-    {
-        Lang::set('xx', ['k' => ' tsd']);
-        $this->assertSame('1 tsd', Number::short(1000));
-
-        Lang::resetToDefaults();
-        Lang::set('xx');
-
-        $this->expectException(InvalidArgumentException::class);
-        Number::short(1000);
-    }
-
-    public function testNonExistedLanguageWithoutOverwriteIsRejected(): void
-    {
-        Lang::set('xx');
-
-        $this->expectException(InvalidArgumentException::class);
-        Number::short(1000);
-    }
-
-    #[DataProvider('provideMalformedLanguages')]
-    public function testMalformedLanguagesThrowsException(string $lang): void
+    public function testMalformedLanguagesThrowsException(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        Lang::set($lang);
+        Lang::set('russian');
     }
 
-    public static function provideMalformedLanguages(): array
+    /**
+     * @return list<FormulaRule>
+     */
+    private function customFormula(): array
     {
         return [
-            ['../sets/zh'],
-            ['xxx'],
-            ['russian'],
-            ['ru RU'],
-            ['1u-RU'],
-            [''],
+            new FormulaRule(inputDigits: 4, integerDigits: 1, suffix: 'xk'),
+            new FormulaRule(inputDigits: 5, integerDigits: 2, suffix: 'xk'),
+            new FormulaRule(inputDigits: 6, integerDigits: 3, suffix: 'xk'),
+            new FormulaRule(inputDigits: 7, integerDigits: 1, suffix: 'xm'),
         ];
     }
 }

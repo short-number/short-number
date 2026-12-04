@@ -13,6 +13,7 @@ final class FormulaRule
      * @param int $integerDigits Digits retained before the decimal separator.
      * @param string $suffix Abbreviation appended to the formatted number.
      * @param int|null $significantDigits Number of digits to retain when `Config::decimals` is not set.
+     * @throws InvalidArgumentException when digit counts are invalid
      */
     public function __construct(
         public readonly int $inputDigits,

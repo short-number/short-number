@@ -6,6 +6,9 @@ namespace Serhii\ShortNumber;
 
 use InvalidArgumentException;
 use LogicException;
+use RuntimeException;
+use Serhii\ShortNumber\Exceptions\LanguageNotFoundException;
+use Serhii\ShortNumber\Exceptions\MissingRuleException;
 
 final class Number
 {
@@ -41,6 +44,13 @@ final class Number
      *
      * Pass a language code to use it for this call only, without
      * changing the configured language.
+     *
+     * @param non-empty-string|null $lang
+     *
+     * @throws InvalidArgumentException when the language code is malformed
+     * @throws LanguageNotFoundException when the language is not registered
+     * @throws MissingRuleException when the language has no rule for the number's digit count
+     * @throws RuntimeException when a built-in language set fails to load
      */
     public static function short(int $number, string|null $lang = null): string
     {
@@ -50,6 +60,8 @@ final class Number
     /**
      * Sets the configuration. Can be called multiple times until
      * the configuration is locked with configureOnce().
+     *
+     * @throws LogicException when the configuration is already locked
      */
     public static function configure(Config $config): void
     {
@@ -73,6 +85,9 @@ final class Number
         ConfigLock::lock();
     }
 
+    /**
+     * @throws LogicException when the configuration is already locked
+     */
     private function assertConfigNotLocked(): void
     {
         if (!ConfigLock::isLocked()) {
@@ -84,11 +99,19 @@ final class Number
         );
     }
 
+    /**
+     * @param non-empty-string|null $lang
+     *
+     * @throws InvalidArgumentException when the language code is malformed
+     * @throws LanguageNotFoundException when the language is not registered
+     * @throws MissingRuleException when the language has no rule for the number's digit count
+     * @throws RuntimeException when a built-in language set fails to load
+     */
     private function process(int $number, string|null $lang): string
     {
         $lang = $lang === null ? Lang::current() : Lang::normalize($lang);
         $overwrites = Lang::getOverwrites()[$lang] ?? null;
-        $set = $this->loadSetForLang($lang, $overwrites);
+        $set = Lang::getRegisteredSet($lang) ?? $this->loadCached($lang);
 
         $shortener = new NumberShortener($number, $set, $this->config, $overwrites);
 
@@ -96,25 +119,17 @@ final class Number
     }
 
     /**
-     * @param array<string,string>|null $overwrites
+     * @param non-empty-string $lang
+     *
+     * @throws LanguageNotFoundException when the language is not registered
+     * @throws RuntimeException when a built-in language set fails to load
      */
-    private function loadSetForLang(string $lang, array|null $overwrites): AbbreviationSet
-    {
-        try {
-            return $this->loadCached($lang);
-        } catch (InvalidArgumentException $e) {
-            if ($overwrites === null) {
-                throw $e;
-            }
-
-            // Fall back to the default language. It is cached under its own key,
-            // so the unknown code is never treated as supported later.
-            return $this->loadCached(Lang::DEFAULT_LANG);
-        }
-    }
-
     private function loadCached(string $lang): AbbreviationSet
     {
-        return self::$cache[$lang] ??= $this->setLoader->load($lang);
+        try {
+            return self::$cache[$lang] ??= $this->setLoader->load($lang);
+        } catch (InvalidArgumentException) {
+            throw new LanguageNotFoundException($lang);
+        }
     }
 }

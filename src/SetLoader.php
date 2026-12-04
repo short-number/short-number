@@ -9,6 +9,12 @@ use RuntimeException;
 
 final class SetLoader
 {
+    /**
+     * @param non-empty-string $lang
+     *
+     * @throws InvalidArgumentException when the language set does not exist
+     * @throws RuntimeException when a language set cannot be loaded
+     */
     public function load(string $lang): AbbreviationSet
     {
         if (preg_match('/\A[a-z]{2}\z/', $lang) !== 1) {

@@ -4,20 +4,33 @@ declare(strict_types=1);
 
 namespace Serhii\ShortNumber;
 
+use BadMethodCallException;
 use InvalidArgumentException;
 use LogicException;
+use RuntimeException;
+use Serhii\ShortNumber\Exceptions\LanguageAlreadyExistsException;
+use Serhii\ShortNumber\Exceptions\LanguageNotFoundException;
 
+/**
+ * @phpstan-type LanguageOverwritesType array<non-empty-string,array<string,string>>
+ */
 class Lang
 {
     public const DEFAULT_LANG = 'en';
     public const DEFAULT_OVERWRITES = [];
 
+    /** @var non-empty-string */
     private static string $lang = self::DEFAULT_LANG;
 
     /**
-     * @var array<string,array<string,string>>
+     * @var LanguageOverwritesType
      */
     private static array $overwrites = self::DEFAULT_OVERWRITES;
+
+    /**
+     * @var array<non-empty-string,AbbreviationSet>
+     */
+    private static array $registeredSets = [];
 
     /**
      * Set the language by passing language short name
@@ -29,24 +42,53 @@ class Lang
      * After configureOnce(), the language is locked and cannot be changed.
      * Pass an explicit language to Number::short() instead.
      *
-     * @param string $lang ISO 639-1 of the language
-     * @param array<string,string>|null $overwrites
+     * @param non-empty-string $lang ISO 639-1 of the language
      *
+     * @throws BadMethodCallException when called with more than one argument
      * @throws LogicException when the language is locked by configureOnce()
+     * @throws InvalidArgumentException when the language code is malformed
+     * @throws LanguageNotFoundException when the language is not registered
+     * @throws RuntimeException when a built-in language set fails to load
      */
-    public static function set(string $lang, array|null $overwrites = null): void
+    public static function set(string $lang): void
+    {
+        LangValidator::validateArguments(func_num_args());
+
+        self::assertNotLocked();
+
+        $lang = self::normalize($lang);
+        self::resolveSet($lang);
+
+        self::$lang = $lang;
+    }
+
+    /**
+     * Register a new language formula. Registration does not select it.
+     *
+     * @param non-empty-string $lang ISO 639-1 of the language
+     * @param list<FormulaRule> $formula
+     *
+     * @throws LanguageAlreadyExistsException when the language already exists
+     * @throws InvalidArgumentException when the language code is invalid
+     * @throws LogicException when the language is locked by configureOnce()
+     * @throws RuntimeException when a built-in language set fails to load
+     */
+    public static function register(string $lang, array $formula): void
     {
         self::assertNotLocked();
 
         $lang = self::normalize($lang);
 
-        self::$lang = $lang;
-
-        if ($overwrites !== null) {
-            self::$overwrites[$lang] = $overwrites;
+        if (self::findSet($lang) !== null) {
+            throw new LanguageAlreadyExistsException($lang);
         }
+
+        self::$registeredSets[$lang] = new AbbreviationSet($formula);
     }
 
+    /**
+     * @throws LogicException when the language is locked by configureOnce()
+     */
     private static function assertNotLocked(): void
     {
         if (!ConfigLock::isLocked()) {
@@ -62,6 +104,9 @@ class Lang
      * Normalizes a locale variant to its two-letter language code.
      * For example, 'ru-RU' and 'RU' are normalized to 'ru'.
      *
+     * @param non-empty-string $lang
+     * @return non-empty-string
+     *
      * @internal This method is strictly internal and may be removed at any
      * point in time. Do not call it directly.
      *
@@ -69,26 +114,11 @@ class Lang
      */
     public static function normalize(string $lang): string
     {
-        $code = strtolower(trim($lang));
+        $lang = strtolower(trim($lang));
 
-        if (!self::isValidLocale($code)) {
-            throw new InvalidArgumentException("[Short Number]: Unsupported language '{$lang}'");
-        }
+        LangValidator::validateLanguageCode($lang);
 
-        return substr($code, 0, 2);
-    }
-
-    private static function isValidLocale(string $code): bool
-    {
-        if (strlen($code) < 2) {
-            return false;
-        }
-
-        if (!ctype_alpha($code[0]) || !ctype_alpha($code[1])) {
-            return false;
-        }
-
-        return strlen($code) === 2 || $code[2] === '-' || $code[2] === '_';
+        return $lang[0] . $lang[1];
     }
 
     /**
@@ -103,24 +133,117 @@ class Lang
         self::$overwrites = self::DEFAULT_OVERWRITES;
     }
 
+    /**
+     * @return non-empty-string
+     */
     public static function current(): string
     {
         return self::$lang;
     }
 
     /**
-     * @param array<string,array<string,string>> $overwrites
+     * @param LanguageOverwritesType $overwrites
      *
      * @throws LogicException when the language is locked by configureOnce()
+     * @throws InvalidArgumentException when a language code or suffix is invalid
+     * @throws LanguageNotFoundException when an overwrite language is not registered
+     * @throws RuntimeException when a built-in language set fails to load
      */
     public static function setOverwrites(array $overwrites): void
     {
         self::assertNotLocked();
-        self::$overwrites = $overwrites;
+
+        $properOverwrites = self::normalizeOverwrites($overwrites);
+        $properFormulaSuffixes = self::getProperFormulaSuffixes($properOverwrites);
+
+        LangValidator::validateOverwrites($properOverwrites, $properFormulaSuffixes);
+
+        self::$overwrites = $properOverwrites;
     }
 
     /**
-     * @return array<string,array<string,string>>|null
+     * @param LanguageOverwritesType $overwrites
+     * @return LanguageOverwritesType
+     *
+     * @throws InvalidArgumentException when a language code is invalid
+     */
+    private static function normalizeOverwrites(array $overwrites): array
+    {
+        $result = [];
+
+        foreach ($overwrites as $lang => $suffixes) {
+            $result[self::normalize($lang)] = $suffixes;
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param LanguageOverwritesType $overwrites
+     * @return array<non-empty-string,list<string>>
+     *
+     * @throws LanguageNotFoundException when an overwrite language is not registered
+     * @throws RuntimeException when a built-in language set fails to load
+     */
+    private static function getProperFormulaSuffixes(array $overwrites): array
+    {
+        $suffixes = [];
+
+        foreach ($overwrites as $lang => $_) {
+            $formula = self::resolveSet($lang)->formula;
+            $suffixes[$lang] = array_column($formula, 'suffix');
+        }
+
+        return $suffixes;
+    }
+
+    /**
+     * @param non-empty-string $lang
+     *
+     * @throws LanguageNotFoundException when the language is not registered
+     * @throws RuntimeException when a built-in language set fails to load
+     */
+    private static function resolveSet(string $lang): AbbreviationSet
+    {
+        $set = self::findSet($lang);
+
+        if ($set !== null) {
+            return $set;
+        }
+
+        throw new LanguageNotFoundException($lang);
+    }
+
+    /**
+     * @param non-empty-string $lang
+     *
+     * @throws RuntimeException when a built-in language set fails to load
+     */
+    private static function findSet(string $lang): AbbreviationSet|null
+    {
+        if (isset(self::$registeredSets[$lang])) {
+            return self::$registeredSets[$lang];
+        }
+
+        try {
+            return (new SetLoader())->load($lang);
+        } catch (InvalidArgumentException) {
+            return null;
+        }
+    }
+
+    /**
+     * @param non-empty-string $lang
+     *
+     * @internal
+     */
+    public static function getRegisteredSet(string $lang): AbbreviationSet|null
+    {
+        return self::$registeredSets[$lang] ?? null;
+    }
+
+    /**
+     * @return LanguageOverwritesType|null
      */
     public static function getOverwrites(): array|null
     {

@@ -9,6 +9,7 @@
 - 🔧 BREAKING CHANGE! Replace deprecation warnings with actual exception. Closes [#69](https://github.com/short-number/short-number/issues/69) and [#60](https://github.com/short-number/short-number/issues/60) by [@SerhiiCho](https://github.com/SerhiiCho).
 - 🔧 BREAKING CHANGE! Removed deprecated `LargeNumberException.php` since it wasn't used by anything. Closes [#74](https://github.com/short-number/short-number/issues/74) by [@SerhiiCho](https://github.com/SerhiiCho).
 - ✨ BREAKING CHANGE! `Number::short()` now accepts a per-call language, and `configureOnce()` locks `Lang::set()`, `Lang::setOverwrites()` and `Lang::resetToDefaults()`, so language no longer leaks between requests in long-running workers like Octane. Read more in the [Upgrade Guide](https://short-number.serhiicho.com/5.x/upgrade). Closes [#64](https://github.com/short-number/short-number/issues/64) by [@SerhiiCho](https://github.com/SerhiiCho).
+- ✨ BREAKING CHANGE! `Lang::set()` now only selects registered languages. Use `Lang::register()` to add a language formula and `Lang::setOverwrites()` to customize suffixes.
 
 ## v4.8.0 (2026-12-03)
 
