@@ -79,6 +79,30 @@ final class LangValidator
     }
 
     /**
+     * @param list<FormulaRule> $formula
+     *
+     * @throws InvalidArgumentException when the formula is invalid
+     */
+    public static function validateFormula(array $formula): void
+    {
+        if ($formula === []) {
+            throw new InvalidArgumentException('[Short Number]: Formula cannot be empty.');
+        }
+
+        $seen = [];
+
+        foreach ($formula as $rule) {
+            if (isset($seen[$rule->inputDigits])) {
+                throw new InvalidArgumentException(
+                    "[Short Number]: Duplicate formula rule for {$rule->inputDigits} digits.",
+                );
+            }
+
+            $seen[$rule->inputDigits] = true;
+        }
+    }
+
+    /**
      * @param string $lang Could be an empty string.
      */
     private static function isValidLocale(string $lang): bool

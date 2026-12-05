@@ -69,7 +69,7 @@ class Lang
      * @param list<FormulaRule> $formula
      *
      * @throws LanguageAlreadyExistsException when the language already exists
-     * @throws InvalidArgumentException when the language code is invalid
+     * @throws InvalidArgumentException when the language code or formula is invalid
      * @throws LogicException when the language is locked by configureOnce()
      * @throws RuntimeException when a built-in language set fails to load
      */
@@ -82,6 +82,12 @@ class Lang
         if (self::findSet($lang) !== null) {
             throw new LanguageAlreadyExistsException($lang);
         }
+
+        LangValidator::validateFormula($formula);
+
+        usort($formula, static function (FormulaRule $a, FormulaRule $b): int {
+            return $a->inputDigits <=> $b->inputDigits;
+        });
 
         self::$registeredSets[$lang] = new AbbreviationSet($formula);
     }

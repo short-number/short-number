@@ -204,6 +204,36 @@ final class LangTest extends TestCase
         Lang::register('invalid', $this->customFormula());
     }
 
+    public function testRegisterRejectsEmptyFormula(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Lang::register('xx', []);
+    }
+
+    public function testRegisterRejectsDuplicateInputDigits(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        Lang::register('xx', [
+            new FormulaRule(inputDigits: 4, integerDigits: 1, suffix: 'x'),
+            new FormulaRule(inputDigits: 4, integerDigits: 2, suffix: 'y'),
+        ]);
+    }
+
+    public function testRegisterSortsFormulaByInputDigits(): void
+    {
+        Lang::register('xx', [
+            new FormulaRule(inputDigits: 6, integerDigits: 3, suffix: 'xk'),
+            new FormulaRule(inputDigits: 4, integerDigits: 1, suffix: 'xk'),
+            new FormulaRule(inputDigits: 5, integerDigits: 2, suffix: 'xk'),
+        ]);
+
+        $inputDigits = array_column(Lang::resolveSet('xx')->formula, 'inputDigits');
+
+        $this->assertSame([4, 5, 6], $inputDigits);
+        $this->assertSame('1xk', Number::short(1500, 'xx'));
+    }
+
     public function testSetOverwritesNormalizesLocaleKeys(): void
     {
         Lang::setOverwrites(['EN-US' => ['k' => 'kilo']]);
