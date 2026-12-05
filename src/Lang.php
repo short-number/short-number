@@ -142,6 +142,13 @@ class Lang
     }
 
     /**
+     * Replace all suffix overwrites across every language.
+     *
+     * Calling this replaces all existing overwrites, not just the ones
+     * for the given languages, so call it once with the full map.
+     * Use Lang::overwrite() to merge overwrites for a single language
+     * without removing others.
+     *
      * @param LanguageOverwritesType $overwrites
      *
      * @throws LogicException when the language is locked by configureOnce()
@@ -159,6 +166,37 @@ class Lang
         LangValidator::validateOverwrites($properOverwrites, $properFormulaSuffixes);
 
         self::$overwrites = $properOverwrites;
+    }
+
+    /**
+     * Merge suffix overwrites for a single language.
+     *
+     * Keeps existing overwrites for other languages and other suffixes
+     * of the same language. On duplicate suffix keys, the later call wins.
+     * Passing an empty array does nothing after validating lock and language.
+     *
+     * @param non-empty-string $lang ISO 639-1 of the language
+     * @param array<string,string> $overwrites
+     *
+     * @throws LogicException when the language is locked by configureOnce()
+     * @throws InvalidArgumentException when the language code or a suffix is invalid
+     * @throws LanguageNotFoundException when the language is not registered
+     * @throws RuntimeException when a built-in language set fails to load
+     */
+    public static function overwrite(string $lang, array $overwrites): void
+    {
+        self::assertNotLocked();
+
+        $lang = self::normalize($lang);
+        $formulaSuffixes = array_column(self::resolveSet($lang)->formula, 'suffix');
+
+        LangValidator::validateSuffixes($lang, $overwrites, $formulaSuffixes);
+
+        if ($overwrites === []) {
+            return;
+        }
+
+        self::$overwrites[$lang] = array_replace(self::$overwrites[$lang] ?? [], $overwrites);
     }
 
     /**

@@ -25,7 +25,7 @@ final class LangTest extends TestCase
     public function testSetRejectsRemovedSecondArgument(): void
     {
         $this->expectException(BadMethodCallException::class);
-        $this->expectExceptionMessage('Lang::setOverwrites()');
+        $this->expectExceptionMessage('Lang::overwrite() or Lang::setOverwrites()');
         Lang::set('en', ['k' => 'kilo']);
     }
 
@@ -237,6 +237,153 @@ final class LangTest extends TestCase
         $this->assertSame('en', Lang::current());
         $this->assertSame([], Lang::getOverwrites());
         $this->assertNull(Lang::getLangOverwrites());
+    }
+
+    public function testOverwriteAppliesSuffixForSingleLanguage(): void
+    {
+        Lang::overwrite('ru', ['тыс' => ' тысяч']);
+        $this->assertSame('2 тысяч', Number::short(2000, 'ru'));
+    }
+
+    public function testOverwriteKeepsOverwritesForOtherLanguages(): void
+    {
+        Lang::overwrite('ru', ['тыс' => ' тысяч']);
+        Lang::overwrite('uk', ['тис' => ' тисяч']);
+
+        $this->assertSame('2 тысяч', Number::short(2000, 'ru'));
+        $this->assertSame('2 тисяч', Number::short(2000, 'uk'));
+        $this->assertSame('2k', Number::short(2000, 'en'));
+    }
+
+    public function testOverwriteMergesSuffixesForSameLanguage(): void
+    {
+        Lang::overwrite('ru', ['тыс' => ' тысяч']);
+        Lang::overwrite('ru', ['млн' => ' миллионов']);
+
+        $this->assertSame('2 тысяч', Number::short(2000, 'ru'));
+        $this->assertSame('2 миллионов', Number::short(2_000_000, 'ru'));
+    }
+
+    public function testOverwriteLaterCallWinsOnSameSuffixKey(): void
+    {
+        Lang::overwrite('ru', ['тыс' => ' тысяч']);
+        Lang::overwrite('ru', ['тыс' => ' тыс.']);
+
+        $this->assertSame('2 тыс.', Number::short(2000, 'ru'));
+    }
+
+    public function testOverwriteMergesIntoExistingSetOverwrites(): void
+    {
+        Lang::setOverwrites([
+            'ru' => ['тыс' => ' тысяч'],
+            'uk' => ['тис' => ' тисяч'],
+        ]);
+
+        Lang::overwrite('ru', ['млн' => ' миллионов']);
+
+        $this->assertSame('2 тысяч', Number::short(2000, 'ru'));
+        $this->assertSame('2 миллионов', Number::short(2_000_000, 'ru'));
+        $this->assertSame('2 тисяч', Number::short(2000, 'uk'));
+    }
+
+    public function testSetOverwritesReplacesOverwritesAddedByOverwrite(): void
+    {
+        Lang::overwrite('ru', ['тыс' => ' тысяч']);
+        Lang::setOverwrites(['uk' => ['тис' => ' тисяч']]);
+
+        $this->assertSame('2тыс', Number::short(2000, 'ru'));
+        $this->assertSame('2 тисяч', Number::short(2000, 'uk'));
+    }
+
+    public function testOverwriteNormalizesLocaleVariants(): void
+    {
+        Lang::overwrite('RU-ru', ['тыс' => ' тысяч']);
+        Lang::overwrite('  ru_RU  ', ['млн' => ' миллионов']);
+
+        $this->assertSame('2 тысяч', Number::short(2000, 'ru'));
+        $this->assertSame('2 миллионов', Number::short(2_000_000, 'ru'));
+    }
+
+    public function testOverwriteIsIndependentOfLanguageSelection(): void
+    {
+        Lang::overwrite('en', ['k' => 'kilo']);
+        Lang::set('ru');
+        Lang::set('en');
+
+        $this->assertSame('1kilo', Number::short(1000));
+    }
+
+    public function testOverwriteWorksWithRegisteredLanguages(): void
+    {
+        Lang::register('xx', $this->customFormula());
+
+        Lang::overwrite('xx', ['xk' => 'xK']);
+        Lang::overwrite('xx', ['xm' => 'xM']);
+
+        $this->assertSame('1xK', Number::short(1500, 'xx'));
+        $this->assertSame('1xM', Number::short(1_500_000, 'xx'));
+    }
+
+    public function testOverwriteDoesNotChainAcrossMergedCalls(): void
+    {
+        Lang::overwrite('en', ['k' => 'm']);
+        Lang::overwrite('en', ['m' => 'M']);
+
+        $this->assertSame('1m', Number::short(1000));
+        $this->assertSame('1M', Number::short(1_000_000));
+    }
+
+    public function testOverwriteWithEmptyArrayIsNoOp(): void
+    {
+        Lang::overwrite('ru', []);
+        $this->assertSame([], Lang::getOverwrites());
+
+        Lang::overwrite('ru', ['тыс' => ' тысяч']);
+        Lang::overwrite('ru', []);
+
+        $this->assertSame('2 тысяч', Number::short(2000, 'ru'));
+    }
+
+    public function testOverwriteWithEmptyArrayStillRejectsUnknownLanguage(): void
+    {
+        $this->expectException(LanguageNotFoundException::class);
+        Lang::overwrite('xx', []);
+    }
+
+    public function testOverwriteRejectsUnknownLanguageAndKeepsExistingOverwrites(): void
+    {
+        Lang::overwrite('en', ['k' => 'kilo']);
+
+        try {
+            Lang::overwrite('xx', ['k' => 'xk']);
+            $this->fail('Expected unknown language exception');
+        } catch (LanguageNotFoundException) {
+            $this->assertSame('1kilo', Number::short(1000));
+        }
+    }
+
+    public function testOverwriteRejectsMalformedLanguageAndKeepsExistingOverwrites(): void
+    {
+        Lang::overwrite('en', ['k' => 'kilo']);
+
+        try {
+            Lang::overwrite('english', ['k' => 'thousand']);
+            $this->fail('Expected malformed language exception');
+        } catch (InvalidArgumentException) {
+            $this->assertSame('1kilo', Number::short(1000));
+        }
+    }
+
+    public function testOverwriteRejectsUnknownSuffixAndKeepsExistingOverwrites(): void
+    {
+        Lang::overwrite('en', ['k' => 'kilo']);
+
+        try {
+            Lang::overwrite('en', ['k' => 'thousand', 'K' => 'bad']);
+            $this->fail('Expected unknown suffix exception');
+        } catch (InvalidArgumentException) {
+            $this->assertSame('1kilo', Number::short(1000));
+        }
     }
 
     /**

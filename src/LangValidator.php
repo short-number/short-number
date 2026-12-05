@@ -24,7 +24,8 @@ final class LangValidator
 
         throw new BadMethodCallException(
             '[Short Number]: Lang::set() no longer accepts overwrites in v5.0.0. '
-            . 'Use Lang::setOverwrites() to customize suffixes or Lang::register() to define a language.',
+            . 'Use Lang::overwrite() or Lang::setOverwrites() to customize suffixes, '
+            . 'or Lang::register() to define a language.',
         );
     }
 
@@ -47,15 +48,15 @@ final class LangValidator
 
     /**
      * @param non-empty-string $lang
-     * @param array<string,string> $suffixes
-     * @param list<string> $properFormulaSuffixes
+     * @param array<string,string> $overwrites
+     * @param list<string> $formulaSuffixes
      *
      * @throws InvalidArgumentException when a suffix is not used by the language
      */
-    private static function validateSuffixes(string $lang, array $suffixes, array $properFormulaSuffixes): void
+    public static function validateSuffixes(string $lang, array $overwrites, array $formulaSuffixes): void
     {
-        foreach ($suffixes as $suffix => $_) {
-            if (in_array($suffix, $properFormulaSuffixes, true)) {
+        foreach ($overwrites as $suffix => $_) {
+            if (in_array($suffix, $formulaSuffixes, true)) {
                 continue;
             }
 

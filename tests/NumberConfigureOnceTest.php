@@ -76,6 +76,15 @@ final class NumberConfigureOnceTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testOverwriteCannotBeCalledAfterConfigureOnce(): void
+    {
+        Number::configureOnce(new Config());
+
+        $this->expectException(LogicException::class);
+        Lang::overwrite('en', ['k' => 'kilo']);
+    }
+
+    #[RunInSeparateProcess]
     public function testResetToDefaultsIsRejectedAfterConfigureOnce(): void
     {
         Number::configureOnce(new Config());
