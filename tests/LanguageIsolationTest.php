@@ -7,6 +7,7 @@ namespace Serhii\Tests;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Serhii\ShortNumber\Exceptions\LanguageNotFoundException;
+use Serhii\ShortNumber\FormulaRule;
 use Serhii\ShortNumber\Lang;
 use Serhii\ShortNumber\Number;
 
@@ -71,5 +72,23 @@ final class LanguageIsolationTest extends TestCase
     {
         $this->expectException(LanguageNotFoundException::class);
         Lang::setOverwrites(['xx' => ['m' => ' xmil']]);
+    }
+
+    #[RunInSeparateProcess]
+    public function testUnregisteredExplicitLanguageThrowsLanguageNotFoundException(): void
+    {
+        $this->expectException(LanguageNotFoundException::class);
+        Number::short(5_935_235, 'xx');
+    }
+
+    #[RunInSeparateProcess]
+    public function testExplicitLanguageWorksWithCustomRegisteredLanguage(): void
+    {
+        Lang::register('xx', [
+            new FormulaRule(inputDigits: 4, integerDigits: 1, suffix: 'xk'),
+        ]);
+
+        $this->assertSame('1xk', Number::short(1500, 'xx'));
+        $this->assertSame('en', Lang::current());
     }
 }

@@ -8,6 +8,7 @@ use LogicException;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Serhii\ShortNumber\Config;
+use Serhii\ShortNumber\FormulaRule;
 use Serhii\ShortNumber\Lang;
 use Serhii\ShortNumber\Number;
 
@@ -81,6 +82,17 @@ final class NumberConfigureOnceTest extends TestCase
 
         $this->expectException(LogicException::class);
         Lang::resetToDefaults();
+    }
+
+    #[RunInSeparateProcess]
+    public function testRegisterIsRejectedAfterConfigureOnce(): void
+    {
+        Number::configureOnce(new Config());
+
+        $this->expectException(LogicException::class);
+        $rule = new FormulaRule(inputDigits: 4, integerDigits: 1, suffix: 'xk');
+
+        Lang::register('xx', [$rule]);
     }
 
     #[RunInSeparateProcess]

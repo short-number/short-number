@@ -1,6 +1,6 @@
 # Release Notes
 
-## v5.0.0 (2026-12-05)
+## v5.0.0 (2026-12-07)
 
 [Upgrade from `4.x` to `5.x` guide](https://short-number.serhiicho.com/5.x/upgrade).
 

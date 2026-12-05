@@ -6,6 +6,7 @@ namespace Serhii\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Serhii\ShortNumber\Config;
+use Serhii\ShortNumber\Lang;
 use Serhii\ShortNumber\Number;
 
 final class NumberTest extends TestCase
@@ -67,5 +68,31 @@ final class NumberTest extends TestCase
     public function testFormatsPHPIntMax(): void
     {
         $this->assertSame('9qi', Number::short(PHP_INT_MAX));
+    }
+
+    public function testFormatsPHPIntMinWithDecimals(): void
+    {
+        Number::configure(new Config(decimals: 2));
+        $this->assertSame('-9.22qi', Number::short(PHP_INT_MIN));
+    }
+
+    public function testUpperCaseAppliesToMultibyteSuffix(): void
+    {
+        Number::configure(new Config(upperCase: true));
+        $this->assertSame('2ТЫС', Number::short(2000, 'ru'));
+    }
+
+    public function testUpperCaseAppliesToOverwrittenSuffix(): void
+    {
+        Lang::setOverwrites(['en' => ['k' => 'kilo']]);
+        Number::configure(new Config(upperCase: true));
+
+        $this->assertSame('2KILO', Number::short(2000));
+    }
+
+    public function testOverwriteWithEmptyStringRemovesSuffix(): void
+    {
+        Lang::setOverwrites(['en' => ['k' => '']]);
+        $this->assertSame('2', Number::short(2000));
     }
 }

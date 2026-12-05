@@ -160,10 +160,83 @@ final class LangTest extends TestCase
         ];
     }
 
-    public function testMalformedLanguagesThrowsException(): void
+    #[DataProvider('provideMalformedLanguages')]
+    public function testMalformedLanguagesThrowsException(string $lang): void
     {
         $this->expectException(InvalidArgumentException::class);
-        Lang::set('russian');
+        Lang::set($lang);
+    }
+
+    public static function provideMalformedLanguages(): array
+    {
+        return [
+            [''],
+            ['   '],
+            ['e'],
+            ['12'],
+            ['e1'],
+            ['1e'],
+            ['en.US'],
+            ['russian'],
+            ['я'],
+        ];
+    }
+
+    public function testLocaleWithWhitespaceIsNormalized(): void
+    {
+        Lang::set('  ru-RU  ');
+
+        $this->assertSame('ru', Lang::current());
+        $this->assertSame('2тыс', Number::short(2000));
+    }
+
+    public function testRegisterNormalizesLocaleVariant(): void
+    {
+        Lang::register('XX-YY', $this->customFormula());
+        Lang::set('xx');
+
+        $this->assertSame('1xk', Number::short(1500));
+    }
+
+    public function testRegisterRejectsMalformedLanguageCode(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Lang::register('invalid', $this->customFormula());
+    }
+
+    public function testSetOverwritesNormalizesLocaleKeys(): void
+    {
+        Lang::setOverwrites(['EN-US' => ['k' => 'kilo']]);
+        $this->assertSame('1kilo', Number::short(1000));
+    }
+
+    public function testSetOverwritesRejectsMalformedLanguageKey(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Lang::setOverwrites(['english' => ['k' => 'kilo']]);
+    }
+
+    public function testGetLangOverwritesReturnsOverwritesForCurrentLanguageOnly(): void
+    {
+        Lang::setOverwrites(['en' => ['k' => 'kilo']]);
+
+        $this->assertSame(['k' => 'kilo'], Lang::getLangOverwrites());
+
+        Lang::set('ru');
+
+        $this->assertNull(Lang::getLangOverwrites());
+    }
+
+    public function testResetToDefaultsClearsLanguageAndOverwrites(): void
+    {
+        Lang::set('ru');
+        Lang::setOverwrites(['ru' => ['тыс' => ' тысяч']]);
+
+        Lang::resetToDefaults();
+
+        $this->assertSame('en', Lang::current());
+        $this->assertSame([], Lang::getOverwrites());
+        $this->assertNull(Lang::getLangOverwrites());
     }
 
     /**

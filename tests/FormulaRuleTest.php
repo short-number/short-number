@@ -156,4 +156,52 @@ final class FormulaRuleTest extends TestCase
             significantDigits: -1,
         );
     }
+
+    public function testRejectsNegativeIntegerDigits(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('integerDigits must be at least 1');
+
+        new FormulaRule(
+            inputDigits: 5,
+            integerDigits: -1,
+            suffix: '万',
+        );
+    }
+
+    public function testSignificantDigitsSmallerThanIntegerDigitsZerosRemainingIntegerDigits(): void
+    {
+        $rule = new FormulaRule(
+            inputDigits: 5,
+            integerDigits: 2,
+            suffix: '万',
+            significantDigits: 1,
+        );
+
+        $this->assertSame('10', $rule->formatNumber('19999', new Config()));
+    }
+
+    public function testSignificantDigitsGreaterThanInputDigitsRetainsAllDigits(): void
+    {
+        $rule = new FormulaRule(
+            inputDigits: 4,
+            integerDigits: 1,
+            suffix: 'k',
+            significantDigits: 6,
+        );
+
+        $this->assertSame('1.234', $rule->formatNumber('1234', new Config()));
+    }
+
+    public function testIntegerDigitsEqualToInputDigitsPadsDecimalsWithZeros(): void
+    {
+        $rule = new FormulaRule(
+            inputDigits: 4,
+            integerDigits: 4,
+            suffix: 'x',
+        );
+
+        $this->assertSame('1234', $rule->formatNumber('1234', new Config()));
+        $this->assertSame('1234.00', $rule->formatNumber('1234', new Config(decimals: 2)));
+    }
 }
