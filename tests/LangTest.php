@@ -291,6 +291,19 @@ final class LangTest extends TestCase
         $this->assertNull(Lang::getLangOverwrites());
     }
 
+    public function testResetToDefaultsClearsRegisteredSets(): void
+    {
+        Lang::register('xx', $this->customFormula());
+        Lang::register('en', $this->customFormula());
+
+        Lang::resetToDefaults();
+
+        $this->assertSame('1k', Number::short(1000, 'en'));
+
+        $this->expectException(LanguageNotFoundException::class);
+        Lang::set('xx');
+    }
+
     public function testOverwriteAppliesSuffixForSingleLanguage(): void
     {
         Lang::overwrite('ru', ['тыс' => ' тысяч']);
