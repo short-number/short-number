@@ -102,7 +102,7 @@ class Lang
         }
 
         throw new LogicException(
-            '[Short Number]: Language is already locked and cannot be changed.',
+            '[Short Number]: Languages and overwrites are locked by Number::configureOnce().',
         );
     }
 
@@ -128,7 +128,7 @@ class Lang
     }
 
     /**
-     * Set the language and overwrites to the default values.
+     * Reset the language, overwrites, and registered sets to the default values.
      *
      * @throws LogicException when the language is locked by configureOnce()
      */
@@ -137,6 +137,7 @@ class Lang
         self::assertNotLocked();
         self::$lang = self::DEFAULT_LANG;
         self::$overwrites = self::DEFAULT_OVERWRITES;
+        self::$registeredSets = [];
     }
 
     /**
@@ -279,9 +280,9 @@ class Lang
     }
 
     /**
-     * @return LanguageOverwritesType|null
+     * @return LanguageOverwritesType
      */
-    public static function getOverwrites(): array|null
+    public static function getOverwrites(): array
     {
         return self::$overwrites;
     }
