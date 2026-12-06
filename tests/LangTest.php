@@ -451,6 +451,116 @@ final class LangTest extends TestCase
         }
     }
 
+    public function testExtendCreatesLanguageFromBuiltInWithSuffixReplacements(): void
+    {
+        Lang::extend('xx', from: 'en', suffixes: ['k' => ' Tsd.', 'm' => ' Mio.']);
+
+        $this->assertSame('en', Lang::current());
+        $this->assertSame('1k', Number::short(1000, 'en'));
+        $this->assertSame('1 Tsd.', Number::short(1000, 'xx'));
+        $this->assertSame('2 Mio.', Number::short(2_000_000, 'xx'));
+        $this->assertSame('3b', Number::short(3_000_000_000, 'xx'));
+    }
+
+    public function testExtendWithoutSuffixesCopiesBaseFormula(): void
+    {
+        Lang::extend('xx', from: 'en');
+
+        $this->assertSame('1k', Number::short(1000, 'xx'));
+        $this->assertSame('2m', Number::short(2_000_000, 'xx'));
+    }
+
+    public function testExtendPreservesSignificantDigits(): void
+    {
+        Lang::extend('xx', from: 'zh', suffixes: ['万' => 'w']);
+        $this->assertSame('1.2w', Number::short(12345, 'xx'));
+    }
+
+    public function testExtendFromRegisteredAndExtendedLanguages(): void
+    {
+        Lang::register('xx', $this->customFormula());
+        Lang::extend('yy', from: 'xx', suffixes: ['xk' => 'yk']);
+        Lang::extend('zz', from: 'yy', suffixes: ['yk' => 'zk']);
+
+        $this->assertSame('1yk', Number::short(1000, 'yy'));
+        $this->assertSame('1xm', Number::short(1_000_000, 'yy'));
+        $this->assertSame('1zk', Number::short(1000, 'zz'));
+        $this->assertSame('1xm', Number::short(1_000_000, 'zz'));
+    }
+
+    public function testExtendNormalizesLocaleVariants(): void
+    {
+        Lang::extend('XX-YY', from: 'EN-US', suffixes: ['k' => ' Tsd.']);
+        $this->assertSame('1 Tsd.', Number::short(1000, 'xx'));
+    }
+
+    public function testExtendDoesNotInheritBaseOverwritesAndSupportsOwnOverwrites(): void
+    {
+        Lang::overwrite('en', ['k' => 'kilo', 'm' => 'mega']);
+        Lang::extend('xx', from: 'en', suffixes: ['k' => ' Tsd.']);
+
+        $this->assertSame('1 Tsd.', Number::short(1000, 'xx'));
+        $this->assertSame('2m', Number::short(2_000_000, 'xx'));
+
+        Lang::overwrite('xx', [' Tsd.' => ' tausend']);
+
+        $this->assertSame('1 tausend', Number::short(1000, 'xx'));
+        $this->assertSame('1kilo', Number::short(1000, 'en'));
+    }
+
+    public function testExtendRejectsBuiltInLanguage(): void
+    {
+        $this->expectException(LanguageAlreadyExistsException::class);
+        Lang::extend('en', from: 'zh', suffixes: ['万' => 'w']);
+    }
+
+    public function testExtendRejectsBuiltInLanguageAcrossLocaleVariants(): void
+    {
+        $this->expectException(LanguageAlreadyExistsException::class);
+        Lang::extend('en-US', from: 'en', suffixes: ['k' => 'kilo']);
+    }
+
+    public function testExtendRejectsDuplicateRegistration(): void
+    {
+        Lang::extend('xx', from: 'en', suffixes: ['k' => ' Tsd.']);
+
+        $this->expectException(LanguageAlreadyExistsException::class);
+        Lang::extend('xx-YY', from: 'en', suffixes: ['k' => ' Tsd.']);
+    }
+
+    public function testExtendRejectsMalformedTargetLanguage(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Lang::extend('invalid', from: 'en', suffixes: ['k' => ' Tsd.']);
+    }
+
+    public function testExtendRejectsMalformedBaseLanguage(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Lang::extend('xx', from: 'english', suffixes: ['k' => ' Tsd.']);
+    }
+
+    public function testExtendRejectsUnregisteredBaseLanguage(): void
+    {
+        $this->expectException(LanguageNotFoundException::class);
+        Lang::extend('xy', from: 'xx', suffixes: ['k' => ' Tsd.']);
+    }
+
+    public function testExtendRejectsUnknownSuffix(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Lang::extend('xx', from: 'en', suffixes: ['K' => ' Tsd.']);
+    }
+
+    public function testExtendIsClearedByResetToDefaults(): void
+    {
+        Lang::extend('xx', from: 'en', suffixes: ['k' => ' Tsd.']);
+        Lang::resetToDefaults();
+
+        $this->expectException(LanguageNotFoundException::class);
+        Lang::set('xx');
+    }
+
     /**
      * @return list<FormulaRule>
      */

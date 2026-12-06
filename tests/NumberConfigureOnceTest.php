@@ -105,6 +105,15 @@ final class NumberConfigureOnceTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testExtendIsRejectedAfterConfigureOnce(): void
+    {
+        Number::configureOnce(new Config());
+
+        $this->expectException(LogicException::class);
+        Lang::extend('xx', from: 'en', suffixes: ['k' => ' Tsd.']);
+    }
+
+    #[RunInSeparateProcess]
     public function testPerCallLanguageStillWorksAfterConfigureOnce(): void
     {
         Number::configureOnce(new Config(decimals: 1));

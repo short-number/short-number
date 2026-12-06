@@ -93,6 +93,49 @@ class Lang
     }
 
     /**
+     * Register a language by copying an existing language's formula
+     * and optionally replacing its suffixes. Does not select it.
+     *
+     * @param non-empty-string $lang ISO 639-1 of the language to register
+     * @param non-empty-string $from ISO 639-1 of the base language
+     * @param array<string,string> $suffixes Map of base suffix to new suffix
+     *
+     * @throws LanguageAlreadyExistsException when the language already exists
+     * @throws LanguageNotFoundException when the base language is not registered
+     * @throws InvalidArgumentException when a language code or suffix is invalid
+     * @throws LogicException when the language is locked by configureOnce()
+     * @throws RuntimeException when a built-in language set fails to load
+     */
+    public static function extend(string $lang, string $from, array $suffixes = []): void
+    {
+        self::assertNotLocked();
+
+        $lang = self::normalize($lang);
+        $from = self::normalize($from);
+
+        if (self::findSet($lang) !== null) {
+            throw new LanguageAlreadyExistsException($lang);
+        }
+
+        $baseFormula = self::resolveSet($from)->formula;
+        $formulaSuffixes = array_column($baseFormula, 'suffix');
+
+        LangValidator::validateSuffixes($from, $suffixes, $formulaSuffixes);
+
+        $formula = array_map(
+            static fn (FormulaRule $rule): FormulaRule => new FormulaRule(
+                inputDigits: $rule->inputDigits,
+                integerDigits: $rule->integerDigits,
+                suffix: $suffixes[$rule->suffix] ?? $rule->suffix,
+                significantDigits: $rule->significantDigits,
+            ),
+            $baseFormula,
+        );
+
+        self::$registeredSets[$lang] = new AbbreviationSet($formula);
+    }
+
+    /**
      * @throws LogicException when the language is locked by configureOnce()
      */
     private static function assertNotLocked(): void

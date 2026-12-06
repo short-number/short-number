@@ -4,12 +4,12 @@
 
 [Upgrade from `4.x` to `5.x` guide](https://short-number.serhiicho.com/5.x/upgrade).
 
+- ✨ BREAKING CHANGE! `Number::short()` now accepts a per-call language, and `configureOnce()` locks `Lang::set()`, `Lang::register()`, `Lang::extend()`, `Lang::overwrite()`, `Lang::setOverwrites()` and `Lang::resetToDefaults()`, so language no longer leaks between requests in long-running workers like Octane. Read more in the [Upgrade Guide](https://short-number.serhiicho.com/5.x/upgrade). Closes [#64](https://github.com/short-number/short-number/issues/64) by [@SerhiiCho](https://github.com/SerhiiCho).
+- ✨ BREAKING CHANGE! `Lang::set()` now only selects registered languages. Use `Lang::register()` to add or override a language formula, `Lang::extend()` to register a language based on an existing one with custom suffixes, and `Lang::overwrite()` or `Lang::setOverwrites()` to customize suffixes.
 - 🔧 Replace `symfony/polyfill-mbstring` dependency with `mbstring` PHP extension. Closes [#71](https://github.com/short-number/short-number/issues/71) by [@SerhiiCho](https://github.com/SerhiiCho).
 - 🔧 BREAKING CHANGE! Dropped support for PHP 8.2 and lower. Use PHP 8.3 or higher.
 - 🔧 BREAKING CHANGE! Replace deprecation warnings with actual exception. Closes [#69](https://github.com/short-number/short-number/issues/69) and [#60](https://github.com/short-number/short-number/issues/60) by [@SerhiiCho](https://github.com/SerhiiCho).
 - 🔧 BREAKING CHANGE! Removed deprecated `LargeNumberException.php` since it wasn't used by anything. Closes [#74](https://github.com/short-number/short-number/issues/74) by [@SerhiiCho](https://github.com/SerhiiCho).
-- ✨ BREAKING CHANGE! `Number::short()` now accepts a per-call language, and `configureOnce()` locks `Lang::set()`, `Lang::register()`, `Lang::overwrite()`, `Lang::setOverwrites()` and `Lang::resetToDefaults()`, so language no longer leaks between requests in long-running workers like Octane. Read more in the [Upgrade Guide](https://short-number.serhiicho.com/5.x/upgrade). Closes [#64](https://github.com/short-number/short-number/issues/64) by [@SerhiiCho](https://github.com/SerhiiCho).
-- ✨ BREAKING CHANGE! `Lang::set()` now only selects registered languages. Use `Lang::register()` to add or override a language formula, and `Lang::overwrite()` or `Lang::setOverwrites()` to customize suffixes.
 - 🔧 `Lang::resetToDefaults()` now also clears languages registered with `Lang::register()`.
 - 🔧 BREAKING CHANGE! `Lang::setOverwrites()` now replaces every language's overwrites instead of merging them, rejects unregistered languages with `LanguageNotFoundException`, and rejects unknown suffixes with `InvalidArgumentException`. In `4.x` it accepted both.
 - 🔧 BREAKING CHANGE! Unregistered languages now throw `LanguageNotFoundException`, which extends `RuntimeException`, instead of `InvalidArgumentException`. Existing `catch (InvalidArgumentException)` blocks no longer catch them.
