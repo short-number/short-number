@@ -63,15 +63,15 @@ class Lang
     }
 
     /**
-     * Register a new language formula. Registration does not select it.
+     * Register a language formula. Registration does not select it.
+     * Overrides a built-in language set if one exists for the same code.
      *
      * @param non-empty-string $lang ISO 639-1 of the language
      * @param list<FormulaRule> $formula
      *
-     * @throws LanguageAlreadyExistsException when the language already exists
+     * @throws LanguageAlreadyExistsException when the language was already registered
      * @throws InvalidArgumentException when the language code or formula is invalid
      * @throws LogicException when the language is locked by configureOnce()
-     * @throws RuntimeException when a built-in language set fails to load
      */
     public static function register(string $lang, array $formula): void
     {
@@ -79,7 +79,7 @@ class Lang
 
         $lang = self::normalize($lang);
 
-        if (self::findSet($lang) !== null) {
+        if (isset(self::$registeredSets[$lang])) {
             throw new LanguageAlreadyExistsException($lang);
         }
 

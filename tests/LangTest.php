@@ -48,10 +48,24 @@ final class LangTest extends TestCase
         $this->assertSame('1xk', Number::short(1500));
     }
 
-    public function testRegisterRejectsExistingBuiltInLanguage(): void
+    public function testRegisterOverridesExistingBuiltInLanguage(): void
     {
-        $this->expectException(LanguageAlreadyExistsException::class);
         Lang::register('en', $this->customFormula());
+        $this->assertSame('1xk', Number::short(1500));
+    }
+
+    public function testRegisterOverridesBuiltInLanguageViaLocaleVariant(): void
+    {
+        Lang::register('en-GB', $this->customFormula());
+        $this->assertSame('1xk', Number::short(1500));
+    }
+
+    public function testRegisterRejectsBuiltInLanguageRegisteredTwice(): void
+    {
+        Lang::register('en', $this->customFormula());
+
+        $this->expectException(LanguageAlreadyExistsException::class);
+        Lang::register('en-GB', $this->customFormula());
     }
 
     public function testRegisterRejectsLanguageRegisteredPreviously(): void
@@ -135,6 +149,14 @@ final class LangTest extends TestCase
         Lang::register('xx', $this->customFormula());
         Lang::setOverwrites(['xx' => ['xk' => 'xK']]);
         Lang::set('xx');
+
+        $this->assertSame('1xK', Number::short(1500));
+    }
+
+    public function testOverwritesUseRegisteredFormulaWhenOverridingBuiltInLanguage(): void
+    {
+        Lang::register('en', $this->customFormula());
+        Lang::overwrite('en', ['xk' => 'xK']);
 
         $this->assertSame('1xK', Number::short(1500));
     }
