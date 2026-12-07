@@ -10,7 +10,7 @@ final class LanguageAlreadyExistsException extends ShortNumberException
     {
         parent::__construct(
             "[Short Number]: Language '{$lang}' is already registered. "
-            . 'Use Lang::setOverwrites() to customize its suffixes.',
+            . 'Use Lang::setOverwrites() or Lang::overwrite() to customize its suffixes.',
         );
     }
 }
