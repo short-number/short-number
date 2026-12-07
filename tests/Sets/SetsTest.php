@@ -34,6 +34,8 @@ final class SetsTest extends TestCase
     }
 
     /**
+     * @param non-empty-string $lang
+     *
      * @return list<int>
      */
     private function inputDigits(string $lang): array

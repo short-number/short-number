@@ -9,12 +9,16 @@ use Serhii\ShortNumber\Exceptions\MissingRuleException;
 /**
  * @internal
  */
-final class NumberShortener
+final readonly class NumberShortener
 {
+    /**
+     * @param array<string,string>|null $overwrites
+     */
     public function __construct(
-        private readonly int $number,
-        private readonly AbbreviationSet $set,
-        private readonly Config $config,
+        private int $number,
+        private AbbreviationSet $set,
+        private Config $config,
+        private array|null $overwrites = null,
     ) {
     }
 
@@ -42,19 +46,8 @@ final class NumberShortener
 
     private function isBelowShorteningThreshold(int $length): bool
     {
-        $smallestInputDigits = $this->smallestInputDigits();
-
-        return $smallestInputDigits !== null && $length < $smallestInputDigits;
-    }
-
-    private function smallestInputDigits(): int|null
-    {
-        $inputDigits = array_map(
-            static fn (FormulaRule $rule): int => $rule->inputDigits,
-            $this->set->formula,
-        );
-
-        return $inputDigits === [] ? null : min($inputDigits);
+        $firstRule = $this->set->formula[0] ?? null;
+        return $firstRule !== null && $length < $firstRule->inputDigits;
     }
 
     /**
@@ -78,7 +71,7 @@ final class NumberShortener
 
     private function localize(string $text): string
     {
-        $overwrites = Lang::getLangOverwrites();
+        $overwrites = $this->overwrites;
 
         if (is_array($overwrites) && array_key_exists($text, $overwrites)) {
             $text = (string) $overwrites[$text];

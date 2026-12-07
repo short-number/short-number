@@ -6,19 +6,20 @@ namespace Serhii\ShortNumber;
 
 use InvalidArgumentException;
 
-final class FormulaRule
+final readonly class FormulaRule
 {
     /**
      * @param int $inputDigits Number of digits in inputs matched by this rule.
      * @param int $integerDigits Digits retained before the decimal separator.
      * @param string $suffix Abbreviation appended to the formatted number.
      * @param int|null $significantDigits Number of digits to retain when `Config::decimals` is not set.
+     * @throws InvalidArgumentException when digit counts are invalid
      */
     public function __construct(
-        public readonly int $inputDigits,
-        public readonly int $integerDigits,
-        public readonly string $suffix,
-        public readonly int|null $significantDigits = null,
+        public int $inputDigits,
+        public int $integerDigits,
+        public string $suffix,
+        public int|null $significantDigits = null,
     ) {
         if ($this->integerDigits < 1) {
             throw new InvalidArgumentException('integerDigits must be at least 1');

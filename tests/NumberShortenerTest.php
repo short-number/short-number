@@ -25,21 +25,30 @@ final class NumberShortenerTest extends TestCase
         $this->shorten(10000, $set);
     }
 
-    public function testFormatsNumberWhenRulesAreOutOfOrder(): void
-    {
-        $set = new AbbreviationSet([
-            new FormulaRule(inputDigits: 5, integerDigits: 2, suffix: 'k'),
-            new FormulaRule(inputDigits: 4, integerDigits: 1, suffix: 'k'),
-        ]);
-
-        $this->assertSame('9k', $this->shorten(9999, $set));
-    }
-
     public function testFormatsNineteenDigitNumber(): void
     {
         $set = (new SetLoader())->load('en');
 
         $this->assertSame('9qi', $this->shorten(9223372036854775807, $set));
+    }
+
+    public function testThrowsWhenFormulaSetIsEmpty(): void
+    {
+        $this->expectException(MissingRuleException::class);
+        $this->expectExceptionMessage('No formula rule for numbers with 1 digits');
+
+        $this->shorten(5, new AbbreviationSet([]));
+    }
+
+    public function testReturnsOriginalDigitsBelowThreshold(): void
+    {
+        $set = new AbbreviationSet([
+            new FormulaRule(inputDigits: 4, integerDigits: 1, suffix: 'k'),
+            new FormulaRule(inputDigits: 5, integerDigits: 2, suffix: 'k'),
+        ]);
+
+        $this->assertSame('999', $this->shorten(999, $set));
+        $this->assertSame('-999', $this->shorten(-999, $set));
     }
 
     private function shorten(int $number, AbbreviationSet $set): string

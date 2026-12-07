@@ -1,3 +1,7 @@
 {
-    "intelephense.environment.phpVersion": "8.1.0"
+    "intelephense.environment.phpVersion": "8.3.0",
+    "laravel-pint.dockerContainerName": "short-number_app_1",
+    "laravel-pint.dockerContainerRootPath": "/var/www/html",
+    "laravel-pint.dockerExecutablePath": "podman",
+    "laravel-pint.runInDocker": true
 }

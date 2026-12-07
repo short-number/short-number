@@ -6,30 +6,13 @@ namespace Serhii\ShortNumber;
 
 use InvalidArgumentException;
 use LogicException;
+use RuntimeException;
+use Serhii\ShortNumber\Exceptions\LanguageNotFoundException;
+use Serhii\ShortNumber\Exceptions\MissingRuleException;
 
 final class Number
 {
-    /**
-     * @var array<string,AbbreviationSet>
-     */
-    private static array $cache;
-
-    private SetLoader $setLoader;
-    private Config $config;
-    private bool $configLocked = false;
-
-    private static self|null $instance = null;
-
-    private function __construct()
-    {
-        $this->setLoader = new SetLoader();
-        $this->config = new Config();
-    }
-
-    public static function singleton(): self
-    {
-        return self::$instance ?? (self::$instance = new self());
-    }
+    private static Config|null $config = null;
 
     /**
      * Converts given number to its short representation form
@@ -39,71 +22,53 @@ final class Number
      * converted to '1k'. Unless you overwrite the output suffix.
      *
      * Built-in sets cover every PHP int, up to PHP_INT_MAX (19 digits).
+     *
+     * Pass a language code to use it for this call only, without
+     * changing the configured language.
+     *
+     * @param non-empty-string|null $lang
+     *
+     * @throws InvalidArgumentException when the language code is malformed
+     * @throws LanguageNotFoundException when the language is not registered
+     * @throws MissingRuleException when the language has no rule for the number's digit count
+     * @throws RuntimeException when a built-in language set fails to load
      */
-    public static function short(int $number): string
+    public static function short(int $number, string|null $lang = null): string
     {
-        return self::singleton()->process($number);
+        $lang = $lang === null ? Lang::current() : Lang::normalize($lang);
+        $overwrites = Lang::getOverwrites()[$lang] ?? null;
+        $set = Lang::resolveSet($lang);
+        $config = self::$config ??= new Config();
+
+        return (new NumberShortener($number, $set, $config, $overwrites))->shorten();
     }
 
     /**
      * Sets the configuration. Can be called multiple times until
      * the configuration is locked with configureOnce().
+     *
+     * @throws LogicException when the configuration is already locked
      */
     public static function configure(Config $config): void
     {
-        $instance = self::singleton();
-        $instance->assertConfigNotLocked();
-        $instance->config = $config;
+        if (ConfigLock::isLocked()) {
+            $msg = '[Short Number]: Configuration is already set and cannot be changed.';
+            throw new LogicException($msg);
+        }
+
+        self::$config = $config;
     }
 
     /**
      * Sets the configuration and prevents any further changes.
-     * Changing the language with Lang::set() is still allowed.
+     * This also locks the language and translation overwrites, so
+     * use the language argument of Number::short() for per-call overrides.
      *
      * @throws LogicException when the configuration is already locked
      */
     public static function configureOnce(Config $config): void
     {
-        $instance = self::singleton();
-        $instance->assertConfigNotLocked();
-        $instance->config = $config;
-        $instance->configLocked = true;
-    }
-
-    private function assertConfigNotLocked(): void
-    {
-        if ($this->configLocked) {
-            throw new LogicException(
-                '[Short Number]: Configuration is already set and cannot be changed.',
-            );
-        }
-    }
-
-    private function process(int $number): string
-    {
-        $lang = Lang::current();
-        $set = $this->loadSetForLang($lang);
-
-        return (new NumberShortener($number, $set, $this->config))->shorten();
-    }
-
-    private function loadSetForLang(string $lang): AbbreviationSet
-    {
-        try {
-            return $this->loadCached($lang);
-        } catch (InvalidArgumentException $e) {
-            if (Lang::getLangOverwrites() === null) {
-                throw $e;
-            }
-
-            // Fall back to the default language. It is cached under its own key,
-            // so the unknown code is never treated as supported later.
-            return $this->loadCached(Lang::DEFAULT_LANG);
-        }
-    }
-
-    private function loadCached(string $lang): AbbreviationSet
-    {
-        return self::$cache[$lang] ??= $this->setLoader->load($lang);
+        self::configure($config);
+        ConfigLock::lock();
     }
 }

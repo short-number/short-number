@@ -1,5 +1,22 @@
 # Release Notes
 
+## v5.0.0 (2026-12-07)
+
+[Upgrade from `4.x` to `5.x` guide](https://short-number.serhiicho.com/5.x/upgrade).
+
+- ✨ BREAKING CHANGE! `Number::short()` now accepts a per-call language, and `configureOnce()` locks `Lang::set()`, `Lang::register()`, `Lang::extend()`, `Lang::overwrite()`, `Lang::setOverwrites()` and `Lang::resetToDefaults()`, so language no longer leaks between requests in long-running workers like Octane. Read more in the [Upgrade Guide](https://short-number.serhiicho.com/5.x/upgrade). Closes [#64](https://github.com/short-number/short-number/issues/64) by [@SerhiiCho](https://github.com/SerhiiCho).
+- ✨ BREAKING CHANGE! `Lang::set()` now only selects registered languages. Use `Lang::register()` to add or override a language formula, `Lang::extend()` to register a language based on an existing one with custom suffixes, and `Lang::overwrite()` or `Lang::setOverwrites()` to customize suffixes.
+- 🔧 BREAKING CHANGE! Dropped support for PHP 8.2 and lower. Use PHP 8.3 or higher.
+- 🔧 BREAKING CHANGE! Replace deprecation warnings with actual exception. Closes [#69](https://github.com/short-number/short-number/issues/69) and [#60](https://github.com/short-number/short-number/issues/60) by [@SerhiiCho](https://github.com/SerhiiCho).
+- 🔧 BREAKING CHANGE! Removed deprecated `LargeNumberException.php` since it wasn't used by anything. Closes [#74](https://github.com/short-number/short-number/issues/74) by [@SerhiiCho](https://github.com/SerhiiCho).
+- 🔧 BREAKING CHANGE! `Lang::setOverwrites()` now rejects unregistered languages with `LanguageNotFoundException`, and rejects unknown suffixes with `InvalidArgumentException`. In `4.x` it accepted both.
+- 🔧 BREAKING CHANGE! Unregistered languages now throw `LanguageNotFoundException`, which extends `RuntimeException`, instead of `InvalidArgumentException`. Existing `catch (InvalidArgumentException)` blocks no longer catch them.
+- 🔧 BREAKING CHANGE! `Lang::set()` no longer accepts a second argument and throws `BadMethodCallException` when one is passed. Use `Lang::overwrite()` or `Lang::setOverwrites()` to customize suffixes.
+- 🔧 BREAKING CHANGE! Removed `Number::singleton()` method.
+- 🔧 Replace `symfony/polyfill-mbstring` dependency with `mbstring` PHP extension. Closes [#71](https://github.com/short-number/short-number/issues/71) by [@SerhiiCho](https://github.com/SerhiiCho).
+- 🔧 `Lang::resetToDefaults()` now also clears languages registered with `Lang::register()` and `Lang::extend()`.
+- 🔧 `MissingRuleException` now extends `ShortNumberException` instead of just `Exception`.
+
 ## v4.8.0 (2026-12-03)
 
 - ✨ `Number::short()` now formats every PHP int, including 19-digit numbers up to `PHP_INT_MAX`, instead of throwing `LargeNumberException`. `LargeNumberException` is never throws and this class will be deleted in `v5.0.0` by [this request](https://github.com/short-number/short-number/issues/74). Closes [#47](https://github.com/short-number/short-number/issues/47) and [#51](https://github.com/short-number/short-number/issues/47) by [@SerhiiCho](https://github.com/SerhiiCho) and [@iyazici00](https://github.com/iyazici00).
@@ -84,7 +101,7 @@
 
 ## v4.0.0 (2024-12-17)
 
-> [Upgrade from 3.x to 4.x Guide](https://short-number.serhiicho.com/4.x/upgrade.html)
+> [Upgrade from 3.x to 4.x Guide](https://short-number.serhiicho.com/4.x/upgrade)
 
 - Breaking Changes
   - ⚠️ Deleted `Serhii\ShortNumber\Rule` class

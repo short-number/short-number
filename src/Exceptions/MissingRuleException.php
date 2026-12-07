@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Serhii\ShortNumber\Exceptions;
 
-use Exception;
-
-final class MissingRuleException extends Exception
+final class MissingRuleException extends ShortNumberException
 {
     public function __construct(int $inputDigits)
     {

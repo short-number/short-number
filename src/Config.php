@@ -4,27 +4,32 @@ declare(strict_types=1);
 
 namespace Serhii\ShortNumber;
 
-final class Config
+use InvalidArgumentException;
+
+final readonly class Config
 {
     /**
      * Number of fractional digits to show when a fixed decimal
      * count is configured. Padded with zeros when the number has
      * fewer digits.
      */
-    public readonly int $decimals;
+    public int $decimals;
 
     /** Separator between integer and fractional parts. */
-    public readonly string $decimalsSeparator;
+    public string $decimalsSeparator;
 
     /** Separator between the number and its abbreviation suffix. */
-    public readonly string $suffixSeparator;
+    public string $suffixSeparator;
 
     /** Whether to uppercase the formatted suffix text. */
-    public readonly bool $upperCase;
+    public bool $upperCase;
 
     /** Whether the decimal count was explicitly provided. */
-    public readonly bool $decimalsConfigured;
+    public bool $decimalsConfigured;
 
+    /**
+     * @throws InvalidArgumentException when decimals is negative
+     */
     public function __construct(
         int|null $decimals = null,
         string|null $decimalsSeparator = null,
@@ -32,13 +37,7 @@ final class Config
         bool|null $upperCase = null,
     ) {
         if ($decimals !== null && $decimals < 0) {
-            trigger_error(
-                '[Short Number]: Negative decimals will throw InvalidArgumentException in v5.0.0.',
-                E_USER_DEPRECATED,
-            );
-
-            // TODO: uncomment below since version v5.0.0 and remove trigger_error above
-            // throw new InvalidArgumentException('decimals must be at least 0');
+            throw new InvalidArgumentException('decimals must be at least 0');
         }
 
         $this->decimals = $decimals ?? 0;
